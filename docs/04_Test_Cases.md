@@ -1,6 +1,6 @@
 # Tranche 4 – Verification test cases
 
-All cases are automated (`pytest tests`) against a real MariaDB. **Result of the last run: 41 passed, 0 failed.**
+All cases are automated (`pytest tests`) against a real MariaDB. **Result of the last run: 50 passed, 0 failed.**
 
 | TC | Req. | Steps | Expected result | Automated test | Result |
 |---|---|---|---|---|---|
@@ -46,3 +46,17 @@ All cases are automated (`pytest tests`) against a real MariaDB. **Result of the
 | TC-73 | SR-08 | 404s, path traversal on /static, huge body | 404 / 413, no stack trace | `test_unknown_routes_and_methods_dont_leak / test_large_request_rejected` | Pass |
 
 *Manual check (browser):* theme toggle, live price estimate, live countdown and the broken-image fallback were verified with a headless Chromium run (no console/CSP errors).
+
+## Addendum – Contact modal (General inquiry / Other travel services)
+
+| TC | Req. | Steps | Expected result | Automated test | Result |
+|---|---|---|---|---|---|
+| TC-50 | FR-16 | Open any public page | Modal with 3 options, both forms present, no inline script | `test_modal_present_on_pages` | Pass |
+| TC-51 | FR-16 | Submit a valid General inquiry | Saved as `new`, success message | `test_general_inquiry_saved` | Pass |
+| TC-52 | FR-17 | Submit a valid Other travel services request | Category + detail + notes saved | `test_service_inquiry_saved` | Pass |
+| TC-53 | SR-02 | Markup name, bad email/phone, short message, forged service or detail | Each rejected (400), nothing stored | `test_validation_rejects_bad_input` | Pass |
+| TC-54 | SR-04 | Post without CSRF token | 400, nothing stored | `test_csrf_required` | Pass |
+| TC-55 | SR-01 | Message containing `'; DROP TABLE users; --` | Stored as plain text, tables intact | `test_sql_injection_stored_as_text` | Pass |
+| TC-56 | SR-06 | 7 submissions from one email in 10 min | 5 accepted, rest 429 | `test_flood_guard` | Pass |
+| TC-57 | FR-18/SR-03 | Director opens Inquiries, filters, marks handled/reopens; message holds `<img onerror>` | Escaped output; status changes; bad filters ignored | `test_director_inquiries_and_xss_escaped` | Pass |
+| TC-58 | FR-13 | Guest/customer opens /director/inquiries | Refused | `test_inquiries_director_only` | Pass |

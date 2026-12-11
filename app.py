@@ -18,11 +18,12 @@ def create_app(overrides=None):
     import security
     security.init_security(app)
 
-    import auth, customer, director, services
+    import auth, customer, director, inquiries, services
     app.register_blueprint(customer.main)
     app.register_blueprint(customer.bp)
     app.register_blueprint(auth.bp)
     app.register_blueprint(director.bp)
+    app.register_blueprint(inquiries.bp)
 
     @app.before_request
     def _expire():
@@ -53,7 +54,7 @@ def create_app(overrides=None):
             args = request.args.to_dict()
             args["page"] = n
             return url_for(request.endpoint, **{**(request.view_args or {}), **args})
-        return {"page_url": page_url}
+        return {"page_url": page_url, "SERVICE_OPTIONS": inquiries.SERVICE_OPTIONS}
 
     # ---- errors (generic messages, no stack traces)
     def _err(code, title, msg):
@@ -82,4 +83,4 @@ def create_app(overrides=None):
 app = create_app()
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=False)

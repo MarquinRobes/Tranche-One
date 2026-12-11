@@ -18,3 +18,6 @@ Key rules enforced by the schema: `bookings.slot_id` → `package_slots` ON DELE
 
 Seat rule: seats_taken = Σ travelers of bookings on the slot whose status ≠ cancelled.
 Revenue rule: Σ booking totals where status ∈ {confirmed, completed}.
+
+## Addendum – `inquiries`
+New standalone table `inquiries` (inquiry_id PK, inquiry_type ENUM general|service, service_category, service_detail, full_name, phone, email, message, status ENUM new|handled, created_at, handled_at, handled_by FK → users.user_id ON DELETE SET NULL). Anonymous visitors can submit, so there is no customer FK.

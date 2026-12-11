@@ -29,3 +29,10 @@ Status: ✅ Done in this build. Priority: M = Must, S = Should.
 * "Director confirms booking via SQL" → replaced by T4-12…T4-15 (portal with login).
 * New: T4-04, T4-07, T4-09, T4-10, T4-16…T4-18.
 * Future: online payment gateway, email notifications, itinerary editor, customer profile page.
+
+## Addendum – Contact modal
+| ID | Story | Priority | Status |
+|---|---|---|---|
+| US-16 | As a visitor, I want to send a general inquiry so I can ask about custom trips. | Must | Done |
+| US-17 | As a visitor, I want to request passport/document/lodging help so the agency can guide me. | Should | Done |
+| US-18 | As a director, I want an Inquiries list so I can follow up and mark them handled. | Must | Done |

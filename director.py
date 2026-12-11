@@ -434,3 +434,50 @@ def passenger_delete(passenger_id):
     audit(g.user["user_id"], "delete", "passenger", passenger_id, x["reference"])
     flash("Passenger record deleted.", "success")
     return redirect(safe_next(request.form.get("next"), url_for("director.passengers")))
+
+
+# ---------------------------------------------------------------- inquiries (contact modal)
+@bp.route("/inquiries")
+@role_required("director")
+def inquiries():
+    status = v.filter_choice(request.args.get("status"), {"new", "handled"})
+    kind = v.filter_choice(request.args.get("type"), {"general", "service"})
+    q = v.search_term(request.args.get("q"))
+    like = v.like_pattern(q)
+    params = (status, status, kind, kind, q, like, like, like)
+    total = q_one(
+        "SELECT COUNT(*) AS c FROM inquiries i "
+        "WHERE (%s IS NULL OR i.status = %s) AND (%s IS NULL OR i.inquiry_type = %s) "
+        "AND (%s IS NULL OR i.full_name LIKE %s OR i.email LIKE %s OR i.message LIKE %s)", params)["c"]
+    pages = max(1, math.ceil(total / PAGE))
+    page = min(_page_arg(), pages)
+    rows = q_all(
+        "SELECT i.inquiry_id, i.inquiry_type, i.service_category, i.service_detail, i.full_name, i.phone, i.email, "
+        "i.message, i.status, i.created_at, i.handled_at, u.full_name AS handler "
+        "FROM inquiries i LEFT JOIN users u ON u.user_id = i.handled_by "
+        "WHERE (%s IS NULL OR i.status = %s) AND (%s IS NULL OR i.inquiry_type = %s) "
+        "AND (%s IS NULL OR i.full_name LIKE %s OR i.email LIKE %s OR i.message LIKE %s) "
+        "ORDER BY (i.status = 'new') DESC, i.created_at DESC, i.inquiry_id DESC LIMIT %s OFFSET %s",
+        params + (PAGE, (page - 1) * PAGE))
+    new_count = q_one("SELECT COUNT(*) AS c FROM inquiries WHERE status = 'new'")["c"]
+    return render_template("director/inquiries.html", rows=rows, q=q, status=status, kind=kind,
+                           page=page, pages=pages, total=total, new_count=new_count)
+
+
+@bp.route("/inquiries/<int:inquiry_id>/status", methods=["POST"])
+@role_required("director")
+def inquiry_status(inquiry_id):
+    new = v.filter_choice(request.form.get("status"), {"new", "handled"})
+    if new is None:
+        abort(400, "Invalid status.")
+    if q_one("SELECT inquiry_id FROM inquiries WHERE inquiry_id = %s", (inquiry_id,)) is None:
+        abort(404)
+    if new == "handled":
+        execute("UPDATE inquiries SET status = 'handled', handled_at = %s, handled_by = %s WHERE inquiry_id = %s",
+                (now(), g.user["user_id"], inquiry_id))
+    else:
+        execute("UPDATE inquiries SET status = 'new', handled_at = NULL, handled_by = NULL WHERE inquiry_id = %s",
+                (inquiry_id,))
+    audit(g.user["user_id"], "inquiry_" + new, "inquiry", inquiry_id)
+    flash("Inquiry marked as %s." % new, "success")
+    return redirect(safe_next(request.form.get("next"), url_for("director.inquiries")))

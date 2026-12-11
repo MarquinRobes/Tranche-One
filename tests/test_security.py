@@ -4,7 +4,7 @@ from conftest import post, login, sql, slot_of
 
 ROOT = Path(__file__).resolve().parent.parent
 SQL_WORDS = re.compile(r"^\s*(SELECT|INSERT|UPDATE|DELETE|CREATE|DROP|ALTER)\b", re.I)
-APP_FILES = ["app.py", "auth.py", "customer.py", "director.py", "services.py", "security.py", "db.py"]
+APP_FILES = ["app.py", "inquiries.py", "auth.py", "customer.py", "director.py", "services.py", "security.py", "db.py"]
 SQLI = ["' OR '1'='1", "'; DROP TABLE users; --", "\" OR 1=1 --", "1; DELETE FROM bookings", "admin'--", "%' OR 1=1 --", "\\"]
 XSS = '<script>alert(1)</script>'
 

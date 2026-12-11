@@ -39,3 +39,9 @@
 
 ## Non-functional
 NFR-01 MySQL/MariaDB utf8mb4, 3NF; NFR-02 all times stored in Asia/Manila local time; NFR-03 responsive, light/dark theme from Tranche 3; NFR-04 max request body 64 KB.
+
+## Addendum – Contact modal
+- **FR-16** Any visitor can open the "How may we assist you?" modal and send a **General inquiry** (name, phone, email, questions).
+- **FR-17** Any visitor can send an **Other travel services** request (service category + dependent detail option: Passport / Travel documents / Lodging, name, phone, email, optional notes).
+- **FR-18** The Director reviews inquiries (search, status/type filter, paging) and marks them Handled or reopens them; actions are audit-logged.
+- Security: CSRF token, server-side validation with whitelists for service/detail, prepared statements, escaped output, per-email flood guard (5 per 10 minutes).

@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Inquiries{% endblock %}
+{% block content %}
+<section class="wide">
+  <span class="section-kicker">Contact modal</span>
+  <h1>Customer inquiries</h1>
+  <form method="get" class="filter-inline">
+    <label class="field"><span class="field-label">Search name / email / message</span><input type="search" name="q" value="{{ q or '' }}" maxlength="60"></label>
+    <label class="field"><span class="field-label">Status</span>
+      <select name="status"><option value="">All</option><option value="new" {{ 'selected' if status == 'new' }}>New</option><option value="handled" {{ 'selected' if status == 'handled' }}>Handled</option></select></label>
+    <label class="field"><span class="field-label">Type</span>
+      <select name="type"><option value="">All</option><option value="general" {{ 'selected' if kind == 'general' }}>General inquiry</option><option value="service" {{ 'selected' if kind == 'service' }}>Travel service</option></select></label>
+    <button class="button button-small" type="submit">Search</button><a class="button button-small button-outline" href="{{ url_for('director.inquiries') }}">Reset</a>
+  </form>
+  <p class="muted result-count">{{ total }} inquir{{ 'y' if total == 1 else 'ies' }} · {{ new_count }} new</p>
+  <div class="table-wrap"><table class="table"><thead><tr><th>Received</th><th>From</th><th>Request</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+    {% for x in rows %}<tr>
+      <td>{{ x.created_at|dmyhm }}</td>
+      <td><strong>{{ x.full_name }}</strong><br><a class="link" href="mailto:{{ x.email }}">{{ x.email }}</a><br><small class="muted">{{ x.phone }}</small></td>
+      <td>{% if x.inquiry_type == 'general' %}<strong>General inquiry</strong>{% else %}<strong>{{ SERVICE_OPTIONS[x.service_category].name if x.service_category in SERVICE_OPTIONS else x.service_category }}</strong><br><small>{{ x.service_detail }}</small>{% endif %}
+        {% if x.message %}<details><summary>Message</summary><p class="inq-message">{{ x.message }}</p></details>{% endif %}</td>
+      <td><span class="badge {{ 'badge-pending' if x.status == 'new' else 'badge-completed' }}">{{ x.status|capitalize }}</span>
+        {% if x.handled_at %}<br><small class="muted">{{ x.handled_at|dmyhm }}{% if x.handler %} · {{ x.handler }}{% endif %}</small>{% endif %}</td>
+      <td class="actions"><form method="post" action="{{ url_for('director.inquiry_status', inquiry_id=x.inquiry_id) }}" class="inline-form">
+        {{ m.csrf() }}<input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">
+        {% if x.status == 'new' %}<input type="hidden" name="status" value="handled"><button class="button button-small" type="submit">Mark handled</button>
+        {% else %}<input type="hidden" name="status" value="new"><button class="button button-small button-outline" type="submit">Reopen</button>{% endif %}</form></td></tr>
+    {% else %}<tr><td colspan="5" class="muted">No inquiries yet.</td></tr>{% endfor %}
+  </tbody></table></div>
+  {{ m.pager(page, pages) }}
+</section>
+{% endblock %}

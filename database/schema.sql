@@ -7,7 +7,7 @@ USE celestia_passage;
 SET FOREIGN_KEY_CHECKS = 0;
 DROP VIEW  IF EXISTS v_slot_availability;
 DROP VIEW  IF EXISTS v_booking_totals;
-DROP TABLE IF EXISTS audit_log, passengers, invoices, booking_items, bookings, booking_statuses,
+DROP TABLE IF EXISTS inquiries, audit_log, passengers, invoices, booking_items, bookings, booking_statuses,
   addons, package_slots, users, roles, customers, faqs, site_settings, itinerary_days, package_stops, packages, nations;
 SET FOREIGN_KEY_CHECKS = 1;
 
@@ -184,6 +184,26 @@ CREATE TABLE audit_log (
   detail     VARCHAR(255) NULL,
   created_at DATETIME NOT NULL,
   CONSTRAINT fk_audit_user FOREIGN KEY (user_id) REFERENCES users(user_id)
+    ON UPDATE CASCADE ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+-- Tranche 4 addition: public contact modal (General inquiry / Other travel services).
+CREATE TABLE inquiries (
+  inquiry_id       INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  inquiry_type     ENUM('general','service') NOT NULL,
+  service_category VARCHAR(20)  NULL,
+  service_detail   VARCHAR(80)  NULL,
+  full_name        VARCHAR(120) NOT NULL,
+  phone            VARCHAR(30)  NOT NULL,
+  email            VARCHAR(150) NOT NULL,
+  message          VARCHAR(1000) NULL,
+  status           ENUM('new','handled') NOT NULL DEFAULT 'new',
+  created_at       DATETIME NOT NULL,
+  handled_at       DATETIME NULL,
+  handled_by       INT UNSIGNED NULL,
+  KEY idx_inquiry_status (status, created_at),
+  KEY idx_inquiry_email (email, created_at),
+  CONSTRAINT fk_inquiry_handler FOREIGN KEY (handled_by) REFERENCES users(user_id)
     ON UPDATE CASCADE ON DELETE SET NULL
 ) ENGINE=InnoDB;
 

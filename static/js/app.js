@@ -89,6 +89,76 @@
       form.addEventListener("input", recalc); form.addEventListener("change", recalc); recalc();
     }
 
+
+    // ---- contact modal (choose -> general inquiry / other travel services / package catalog)
+    var dlg = document.querySelector(".booking-dialog");
+    if (dlg) {
+      var steps = dlg.querySelectorAll(".modal-step"), success = dlg.querySelector(".success-state");
+      var radios = dlg.querySelectorAll('input[name="intent"]'), nextBtn = dlg.querySelector("#intent-next-btn");
+      var show = function (id) { steps.forEach(function (st) { st.hidden = st.id !== id; }); success.hidden = true; };
+      var clearErrors = function (f) {
+        f.querySelectorAll("[data-err]").forEach(function (e) { e.textContent = ""; e.closest("label").classList.remove("has-error"); });
+        var fe = f.querySelector("[data-form-error]"); fe.hidden = true; fe.textContent = "";
+      };
+      var reset = function () {
+        radios.forEach(function (r) { r.checked = false; }); nextBtn.hidden = true;
+        dlg.querySelectorAll("form").forEach(function (f) { f.reset(); clearErrors(f); });
+        syncService(); show("step-choose");
+      };
+      var opts = {}; try { opts = JSON.parse(dlg.dataset.serviceOptions || "{}"); } catch (e) {}
+      var cat = dlg.querySelector("#service-category"), sub = dlg.querySelector("#service-sub-select"), subLabel = dlg.querySelector("#service-sub-label");
+      function syncService() {
+        var c = opts[cat.value]; if (!c) return;
+        subLabel.textContent = c.label; sub.textContent = "";
+        c.choices.forEach(function (ch) { var o = document.createElement("option"); o.value = ch; o.textContent = ch; sub.appendChild(o); });
+      }
+      cat.addEventListener("change", syncService);
+      radios.forEach(function (r) { r.addEventListener("change", function () { nextBtn.hidden = false; }); });
+      nextBtn.addEventListener("click", function () {
+        var c = dlg.querySelector('input[name="intent"]:checked'); if (!c) return;
+        if (c.value === "package") window.location.href = dlg.dataset.catalogUrl;
+        else show(c.value === "inquiry" ? "step-inquiry" : "step-services");
+      });
+      dlg.querySelectorAll(".step-back").forEach(function (b) { b.addEventListener("click", function () { show("step-choose"); }); });
+      document.querySelectorAll(".open-booking").forEach(function (b) { b.addEventListener("click", function (e) {
+        e.preventDefault(); reset();
+        var mm2 = document.querySelector(".mobile-menu"); if (mm2) mm2.classList.remove("open");
+        dlg.showModal(); document.body.classList.add("modal-open");
+      }); });
+      dlg.querySelector(".dialog-close").addEventListener("click", function () { dlg.close(); });
+      dlg.querySelector(".dialog-done").addEventListener("click", function () { dlg.close(); });
+      dlg.addEventListener("close", function () { document.body.classList.remove("modal-open"); });
+      dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
+
+      dlg.querySelectorAll(".modal-form").forEach(function (f) {
+        f.addEventListener("submit", function (e) {
+          e.preventDefault(); clearErrors(f);
+          if (!f.checkValidity()) { f.reportValidity(); return; }
+          var btn = f.querySelector('button[type="submit"]'); btn.disabled = true;
+          var fe = f.querySelector("[data-form-error]");
+          fetch(f.action, { method: "POST", body: new FormData(f), credentials: "same-origin", headers: { "Accept": "application/json" } })
+            .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+            .then(function (res) {
+              if (res.ok && res.j.ok) {
+                steps.forEach(function (st) { st.hidden = true; });
+                dlg.querySelector("#success-message").textContent = res.j.message;
+                success.hidden = false; f.reset(); syncService();
+              } else {
+                var errs = (res.j && res.j.errors) || {}, shown = false;
+                Object.keys(errs).forEach(function (k) {
+                  var t = f.querySelector('[data-err="' + k + '"]');
+                  if (t) { t.textContent = errs[k]; t.closest("label").classList.add("has-error"); shown = true; }
+                  else { fe.textContent = errs[k]; fe.hidden = false; shown = true; }
+                });
+                if (!shown) { fe.textContent = "Something went wrong. Please try again."; fe.hidden = false; }
+              }
+            })
+            .catch(function () { fe.textContent = "Your session may have expired. Please refresh the page and try again."; fe.hidden = false; })
+            .then(function () { btn.disabled = false; });
+        });
+      });
+    }
+
     // ---- itinerary: one open at a time
     var days = document.querySelectorAll(".itinerary-details");
     days.forEach(function (d) { d.addEventListener("toggle", function () {

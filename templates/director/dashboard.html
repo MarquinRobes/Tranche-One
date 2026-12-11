@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block title %}Director dashboard{% endblock %}
+{% block content %}
+<section class="wide">
+  <span class="section-kicker">Director portal</span>
+  <h1>Overview</h1>
+  <div class="kpi-grid">
+    <div class="card kpi"><small>Total bookings</small><strong>{{ k.total_bookings }}</strong></div>
+    <div class="card kpi"><small>Pending</small><strong>{{ k.pending }}</strong></div>
+    <div class="card kpi"><small>Confirmed</small><strong>{{ k.confirmed }}</strong></div>
+    <div class="card kpi"><small>Active packages</small><strong>{{ k.active_packages }}</strong></div>
+    <div class="card kpi kpi-wide"><small>Total revenue (confirmed + completed)</small><strong>{{ k.revenue|peso }}</strong></div>
+  </div>
+
+  <h2>Booking queue</h2>
+  <form method="get" class="card filter-bar" action="{{ url_for('director.dashboard') }}">
+    <label class="field"><span class="field-label">Search</span>
+      <input type="search" name="q" value="{{ f.q or '' }}" maxlength="60" placeholder="Reference, customer, email, invoice, package"></label>
+    <label class="field"><span class="field-label">Status</span>
+      <select name="status"><option value="">All</option>{% for s in statuses %}<option value="{{ s }}" {% if f.status == s %}selected{% endif %}>{{ s|capitalize }}</option>{% endfor %}</select></label>
+    <label class="field"><span class="field-label">Package</span>
+      <select name="package"><option value="">All packages</option>{% for p in packages %}<option value="{{ p.package_id }}" {% if f.package == p.package_id %}selected{% endif %}>{{ p.title }}</option>{% endfor %}</select></label>
+    <label class="field{% if errors.date_from %} has-error{% endif %}"><span class="field-label">Departing from</span><input type="date" name="date_from" value="{{ f.date_from|iso }}">
+      {% if errors.date_from %}<small class="field-error">{{ errors.date_from }}</small>{% endif %}</label>
+    <label class="field{% if errors.date_to %} has-error{% endif %}"><span class="field-label">Departing until</span><input type="date" name="date_to" value="{{ f.date_to|iso }}">
+      {% if errors.date_to %}<small class="field-error">{{ errors.date_to }}</small>{% endif %}</label>
+    <label class="field"><span class="field-label">Sort</span>
+      <select name="sort"><option value="newest" {% if f.sort == 'newest' %}selected{% endif %}>Newest first</option><option value="departure" {% if f.sort == 'departure' %}selected{% endif %}>Departure date</option></select></label>
+    <div class="filter-actions"><button class="button" type="submit">Search</button><a class="button button-outline" href="{{ url_for('director.dashboard') }}">Reset</a></div>
+  </form>
+  <p class="muted result-count">{{ total }} booking{{ '' if total == 1 else 's' }}</p>
+
+  {% if rows %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Reference</th><th>Customer</th><th>Package</th><th>Departure</th><th class="num">Trvl</th><th class="num">Total</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+    <tr>
+      <td><a class="link ref" href="{{ url_for('director.booking_view', booking_id=r.booking_id) }}">{{ r.reference }}</a><br><small class="muted">{{ r.invoice_number }}</small></td>
+      <td>{{ r.full_name }}<br><small class="muted">{{ r.email }}</small></td>
+      <td>{{ r.title }}<br><small class="muted">{{ r.nation_name }}</small></td>
+      <td>{{ r.departure_date|dmy }}</td>
+      <td class="num">{{ r.travelers }}<br><small class="muted">{{ r.passenger_count }} pax</small></td>
+      <td class="num">{{ r.total_amount|peso }}</td>
+      <td>{{ m.badge(r.status) }}{% if r.status == 'pending' %}<br><small class="muted">due {{ r.payment_deadline|dmyhm }}</small>{% endif %}</td>
+      <td class="actions">
+        {% for to in transitions.get(r.status, []) | sort %}
+        <form method="post" action="{{ url_for('director.booking_status', booking_id=r.booking_id) }}" class="inline-form"
+              {% if to == 'cancelled' %}data-confirm="Cancel booking {{ r.reference }}?"{% endif %}>
+          {{ m.csrf() }}<input type="hidden" name="to" value="{{ to }}"><input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">
+          <button class="button button-small {{ 'button-danger' if to == 'cancelled' else 'button-dark' }}" type="submit">{{ {'confirmed':'Confirm','cancelled':'Cancel','completed':'Complete'}[to] }}</button></form>
+        {% endfor %}
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody></table></div>
+  {{ m.pager(page, pages) }}
+  {% else %}<div class="card empty">No bookings match.</div>{% endif %}
+
+  {% if activity %}<h2>Recent activity</h2>
+  <ul class="activity">{% for a in activity %}<li><strong>{{ a.full_name or 'System' }}</strong> {{ a.action|replace('_', ' ') }} {{ a.entity }} #{{ a.entity_id }}{% if a.detail %} — {{ a.detail }}{% endif %} <small class="muted">{{ a.created_at|dmyhm }}</small></li>{% endfor %}</ul>{% endif %}
+</section>
+{% endblock %}

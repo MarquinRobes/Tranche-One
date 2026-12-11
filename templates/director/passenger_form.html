@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Edit passenger{% endblock %}
+{% block content %}
+<section class="narrow">
+  <a class="back" href="{{ url_for('director.passengers') }}">← Passengers</a>
+  <h1>Edit passenger</h1><p class="muted">Booking {{ x.reference }}</p>
+  <form method="post" class="card form-card stack" action="{{ url_for('director.passenger_edit', passenger_id=x.passenger_id) }}">
+    {{ m.csrf() }}{% include '_passenger_fields.html' %}
+    <button class="button button-full" type="submit">Save changes</button>
+  </form>
+</section>
+{% endblock %}

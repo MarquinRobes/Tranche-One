@@ -1,0 +1,8 @@
+{% import '_macros.html' as m %}
+{{ m.field('full_name', 'Full name (as on passport)', form.get('full_name'), maxlength=120, errors=errors) }}
+<div class="grid-2">
+  {{ m.field('birth_date', 'Birth date', form.get('birth_date'), 'date', errors=errors) }}
+  {{ m.field('nationality', 'Nationality', form.get('nationality'), maxlength=60, errors=errors) }}
+</div>
+{{ m.field('passport_no', 'Passport no.', form.get('passport_no'), maxlength=12, required=False, errors=errors) }}
+{{ m.field('dietary_notes', 'Dietary / special notes', form.get('dietary_notes'), maxlength=200, required=False, errors=errors) }}

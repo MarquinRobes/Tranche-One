@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}Journeys{% endblock %}
+{% block content %}
+<section class="wide">
+  <span class="section-kicker">Package catalog</span>
+  <h1>Find your passage</h1>
+  <form method="get" action="{{ url_for('customer.catalog') }}" class="card filter-bar">
+    <label class="field"><span class="field-label">Search</span>
+      <input type="search" name="q" value="{{ f.q or '' }}" maxlength="60" placeholder="Title, nation, keyword"></label>
+    <label class="field"><span class="field-label">Nation</span>
+      <select name="nation"><option value="">All nations</option>
+        {% for n in nations %}<option value="{{ n.slug }}" {% if f.nation == n.slug %}selected{% endif %}>{{ n.name }}</option>{% endfor %}
+      </select></label>
+    <label class="field{% if errors.max_price %} has-error{% endif %}"><span class="field-label">Max price / person (₱)</span>
+      <input type="number" name="max_price" min="0" step="1" value="{{ f.max_price|int if f.max_price else '' }}">
+      {% if errors.max_price %}<small class="field-error">{{ errors.max_price }}</small>{% endif %}</label>
+    <label class="field{% if errors.max_days %} has-error{% endif %}"><span class="field-label">Max days</span>
+      <input type="number" name="max_days" min="1" max="30" value="{{ f.max_days or '' }}">
+      {% if errors.max_days %}<small class="field-error">{{ errors.max_days }}</small>{% endif %}</label>
+    <label class="field{% if errors.date_from %} has-error{% endif %}"><span class="field-label">Departing from</span>
+      <input type="date" name="date_from" value="{{ f.date_from|iso }}">
+      {% if errors.date_from %}<small class="field-error">{{ errors.date_from }}</small>{% endif %}</label>
+    <label class="field{% if errors.date_to %} has-error{% endif %}"><span class="field-label">Departing until</span>
+      <input type="date" name="date_to" value="{{ f.date_to|iso }}">
+      {% if errors.date_to %}<small class="field-error">{{ errors.date_to }}</small>{% endif %}</label>
+    <label class="field"><span class="field-label">Sort by</span>
+      <select name="sort">
+        {% for k, lbl in [('soonest','Soonest departure'),('price_asc','Price: low to high'),('price_desc','Price: high to low'),('days_asc','Shortest trip')] %}
+        <option value="{{ k }}" {% if f.sort == k %}selected{% endif %}>{{ lbl }}</option>{% endfor %}
+      </select></label>
+    <label class="check"><input type="checkbox" name="available_only" value="1" {% if f.available_only %}checked{% endif %}> Only with open seats</label>
+    <div class="filter-actions"><button class="button" type="submit">Apply filters</button>
+      <a class="button button-outline" href="{{ url_for('customer.catalog') }}">Reset</a></div>
+  </form>
+
+  <p class="muted result-count">{{ packages|length }} journey{{ '' if packages|length == 1 else 's' }} found</p>
+  {% if packages %}
+  <div class="pkg-grid">
+    {% for p in packages %}
+    <article class="pkg-card nation-{{ p.nation_slug }}">
+      <a class="pkg-img" href="{{ url_for('customer.package_detail', package_id=p.package_id) }}">{{ m.pic(p.image_file, p.nation_name ~ ' landscape') }}</a>
+      <div class="pkg-body">
+        <small class="pkg-nation">{{ p.nation_name }}</small>
+        <h3><a href="{{ url_for('customer.package_detail', package_id=p.package_id) }}">{{ p.title }}</a></h3>
+        <p class="muted clamp">{{ p.description }}</p>
+        <ul class="facts">
+          <li>{{ p.days }} days / {{ p.nights }} nights</li>
+          <li>{% if p.next_departure %}Next: {{ p.next_departure|dmy }} · {{ p.open_slots }} open departure{{ '' if p.open_slots == 1 else 's' }}{% else %}<span class="soldout">No open departures</span>{% endif %}</li>
+        </ul>
+        <div class="pkg-foot"><strong>{{ p.price_per_person|peso }}</strong><small>per person</small>
+          <a class="button button-small button-dark" href="{{ url_for('customer.package_detail', package_id=p.package_id) }}">View &amp; book</a></div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}<div class="card empty">No journeys match those filters. <a class="link" href="{{ url_for('customer.catalog') }}">Clear filters</a></div>{% endif %}
+</section>
+{% endblock %}

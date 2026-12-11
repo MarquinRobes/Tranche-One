@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Create account{% endblock %}
+{% block content %}
+<section class="narrow">
+  <span class="section-kicker">Customer account</span>
+  <h1>Create your account</h1>
+  <form method="post" class="card form-card" action="{{ url_for('auth.register') }}">
+    {{ m.csrf() }}
+    {{ m.field('full_name', 'Full name', form.get('full_name'), maxlength=120, autocomplete='name', errors=errors) }}
+    {{ m.field('email', 'Email', form.get('email'), 'email', maxlength=150, autocomplete='email', errors=errors) }}
+    {{ m.field('phone', 'Phone', form.get('phone'), 'tel', maxlength=25, autocomplete='tel', required=False, errors=errors) }}
+    {{ m.field('password', 'Password', '', 'password', maxlength=128, autocomplete='new-password', errors=errors, hint='At least 10 characters with a letter and a number.') }}
+    {{ m.field('confirm', 'Confirm password', '', 'password', maxlength=128, autocomplete='new-password', errors=errors) }}
+    <button class="button button-full" type="submit">Create account</button>
+  </form>
+  <p class="muted center">Already registered? <a class="link" href="{{ url_for('auth.login') }}">Log in</a></p>
+</section>
+{% endblock %}

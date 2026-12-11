@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Passengers{% endblock %}
+{% block content %}
+<section class="wide">
+  <span class="section-kicker">Manifests</span>
+  <h1>Passenger records</h1>
+  <form method="get" class="filter-inline">
+    <label class="field"><span class="field-label">Search name / passport / nationality</span><input type="search" name="q" value="{{ q or '' }}" maxlength="60"></label>
+    <label class="field"><span class="field-label">Booking ref</span><input type="text" name="booking" value="{{ booking or '' }}" maxlength="20" placeholder="CP-XXXXXX"></label>
+    <button class="button button-small" type="submit">Search</button><a class="button button-small button-outline" href="{{ url_for('director.passengers') }}">Reset</a>
+  </form>
+  <p class="muted result-count">{{ total }} record{{ '' if total == 1 else 's' }}</p>
+  <div class="table-wrap"><table class="table"><thead><tr><th>Passenger</th><th>Born</th><th>Nationality</th><th>Passport</th><th>Notes</th><th>Booking</th><th>Actions</th></tr></thead><tbody>
+    {% for x in rows %}<tr><td>{{ x.full_name }}</td><td>{{ x.birth_date|dmy }}</td><td>{{ x.nationality }}</td><td>{{ x.passport_no or '—' }}</td><td>{{ x.dietary_notes or '—' }}</td>
+      <td><a class="link ref" href="{{ url_for('director.booking_view', booking_id=x.booking_id) }}">{{ x.reference }}</a><br><small class="muted">{{ x.departure_date|dmy }} · {{ x.status }}</small></td>
+      <td class="actions"><a class="button button-small button-outline" href="{{ url_for('director.passenger_edit', passenger_id=x.passenger_id) }}">Edit</a>
+        <form method="post" action="{{ url_for('director.passenger_delete', passenger_id=x.passenger_id) }}" class="inline-form" data-confirm="Delete {{ x.full_name }} from the manifest?">
+          {{ m.csrf() }}<input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}"><button class="button button-small button-danger" type="submit">Delete</button></form></td></tr>
+    {% else %}<tr><td colspan="7" class="muted">No passenger records.</td></tr>{% endfor %}
+  </tbody></table></div>
+  {{ m.pager(page, pages) }}
+</section>
+{% endblock %}

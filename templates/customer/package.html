@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% block title %}{{ p.title }}{% endblock %}
+{% block mainclass %}nation-page nation-{{ p.nation_slug }}{% endblock %}
+{% block content %}
+<section class="nation-hero">
+  {{ m.pic(p.image_file, p.nation_name ~ ' destination landscape') }}
+  <div class="hero-shade"></div>
+  <div class="nation-hero-content"><span>{{ p.eyebrow }}</span><h1>{{ p.nation_name }}</h1><p>{{ p.title }}</p></div>
+</section>
+
+<section class="package-overview section">
+  <div class="overview-main">
+    <span class="section-kicker">The passage</span>
+    <h2>{{ p.title }}</h2>
+    <p class="lead">{{ p.description }}</p>
+    <div class="quick-facts">
+      <div><span><small>Duration</small><strong>{{ p.days }} days / {{ p.nights }} nights</strong></span></div>
+      <div><span><small>Featured stops</small><strong>{{ stops|length }} curated places</strong></span></div>
+      <div><span><small>Rate</small><strong>{{ p.price_per_person|peso }} per person</strong></span></div>
+    </div>
+    {% if stops %}<ul class="stop-list">{% for s in stops %}<li>{{ s.name }}</li>{% endfor %}</ul>{% endif %}
+  </div>
+
+  <aside class="price-card" id="book">
+    <span>Reserve this journey</span>
+    <strong>{{ p.price_per_person|peso }}</strong><small>per traveler</small><hr>
+    {% if not g.user %}
+      <p>Log in to choose a departure, add extras and receive your invoice.</p>
+      <a class="button button-full" href="{{ url_for('auth.login', next=url_for('customer.package_detail', package_id=p.package_id)) }}">Log in to book</a>
+      <small><a class="link" href="{{ url_for('auth.register') }}">Create an account</a></small>
+    {% elif g.user.role != 'customer' %}
+      <p>Directors cannot place customer bookings.</p>
+    {% elif not slots %}
+      <p>No departures are scheduled yet. Please check back soon.</p>
+    {% else %}
+    <form method="post" action="{{ url_for('customer.book', package_id=p.package_id) }}" class="booking-form" id="book-form"
+          data-price="{{ p.price_per_person }}">
+      {{ m.csrf() }}
+      {% if errors.form %}<div class="flash flash-error" role="alert">{{ errors.form }}</div>{% endif %}
+      <label class="field{% if errors.slot_id %} has-error{% endif %}"><span class="field-label">Departure</span>
+        <select name="slot_id" required>
+          <option value="">Choose a date</option>
+          {% for s in slots %}
+          <option value="{{ s.slot_id }}" {% if form.get('slot_id') == s.slot_id|string %}selected{% endif %}
+                  {% if not s.is_open or s.seats_left <= 0 %}disabled{% endif %}>
+            {{ s.departure_date|dmy }} — {% if not s.is_open %}closed{% elif s.seats_left <= 0 %}full{% else %}{{ s.seats_left }} seat{{ '' if s.seats_left == 1 else 's' }} left{% endif %}</option>
+          {% endfor %}
+        </select>
+        {% if errors.slot_id %}<small class="field-error">{{ errors.slot_id }}</small>{% endif %}</label>
+      {{ m.field('travelers', 'Travelers', form.get('travelers') or 2, 'number', min=1, max=10, errors=errors) }}
+      <fieldset class="addons"><legend class="field-label">Extras <em>(optional)</em></legend>
+        {% for a in addons %}
+        <label class="check addon" title="{{ a.description }}">
+          <input type="checkbox" name="addon" value="{{ a.addon_id }}" data-price="{{ a.price }}" data-type="{{ a.pricing_type }}"
+                 {% if a.addon_id|string in form.get('addons', []) %}checked{% endif %}>
+          <span>{{ a.name }} <small>{{ a.price|peso }} {{ 'per person' if a.pricing_type == 'per_person' else 'per booking' }}</small></span></label>
+        {% endfor %}
+        {% if errors.addons %}<small class="field-error">{{ errors.addons }}</small>{% endif %}
+      </fieldset>
+      <div class="estimate"><span>Estimated total</span><strong id="booking-total">{{ p.price_per_person|peso }}</strong>
+        <small>An invoice is issued immediately. Pay within {{ config.PAYMENT_WINDOW_HOURS }} hours or the seats are released.</small></div>
+      <button class="button button-full" type="submit">Submit booking</button>
+    </form>
+    {% endif %}
+  </aside>
+</section>
+
+{% if days %}
+<section class="itinerary section">
+  <div class="section-intro"><span class="section-kicker">Day by day</span><h2>A considered itinerary.</h2></div>
+  <div class="timeline">
+    {% for d in days %}
+    <details class="itinerary-details" {% if loop.first %}open{% endif %}>
+      <summary><span class="day-num">{{ '%02d' % d.day_number }}</span><div><small>Day {{ d.day_number }}</small><h3>{{ d.title }}<span>+</span></h3></div></summary>
+      <div class="itinerary-animation-wrapper"><div class="itinerary-content"><p>{{ d.description }}</p>{{ m.pic(d.image_file, d.title ~ ' view') }}</div></div>
+    </details>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="section"><h2>Departures &amp; availability</h2>
+  {% if slots %}
+  <table class="table"><thead><tr><th>Departure</th><th>Capacity</th><th>Seats left</th><th>Status</th></tr></thead><tbody>
+    {% for s in slots %}<tr><td>{{ s.departure_date|dmy }}</td><td>{{ s.capacity }}</td><td>{{ [s.seats_left, 0]|max }}</td>
+      <td>{% if not s.is_open %}<span class="badge badge-cancelled">Closed</span>{% elif s.seats_left <= 0 %}<span class="badge badge-cancelled">Full</span>{% elif s.seats_left <= 3 %}<span class="badge badge-pending">Almost full</span>{% else %}<span class="badge badge-confirmed">Open</span>{% endif %}</td></tr>{% endfor %}
+  </tbody></table>
+  {% else %}<p class="muted">No upcoming departures.</p>{% endif %}
+</section>
+{% endblock %}

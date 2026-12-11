@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Packages{% endblock %}
+{% block content %}
+<section class="wide">
+  <span class="section-kicker">Inventory</span>
+  <div class="detail-head"><h1>Tour packages</h1><a class="button" href="{{ url_for('director.package_new') }}">+ New package</a></div>
+  <form method="get" class="filter-inline"><label class="field"><span class="field-label">Search</span><input type="search" name="q" value="{{ q or '' }}" maxlength="60"></label>
+    <button class="button button-small" type="submit">Search</button></form>
+  <div class="table-wrap"><table class="table"><thead><tr><th>Package</th><th>Nation</th><th class="num">Price</th><th>Length</th><th class="num">Upcoming slots</th><th class="num">Bookings</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+    {% for r in rows %}<tr><td>{{ r.title }}</td><td>{{ r.nation_name }}</td><td class="num">{{ r.price_per_person|peso }}</td><td>{{ r.days }}D/{{ r.nights }}N</td>
+      <td class="num">{{ r.upcoming_slots }}</td><td class="num">{{ r.bookings }}</td>
+      <td>{% if r.is_active %}<span class="badge badge-confirmed">Active</span>{% else %}<span class="badge badge-cancelled">Inactive</span>{% endif %}</td>
+      <td class="actions">
+        <a class="button button-small button-dark" href="{{ url_for('director.slots', package_id=r.package_id) }}">Slots</a>
+        <a class="button button-small button-outline" href="{{ url_for('director.package_edit', package_id=r.package_id) }}">Edit</a>
+        <form method="post" action="{{ url_for('director.package_delete', package_id=r.package_id) }}" class="inline-form" data-confirm="Delete this package and all its slots? This cannot be undone.">
+          {{ m.csrf() }}<button class="button button-small button-danger" type="submit">Delete</button></form></td></tr>
+    {% else %}<tr><td colspan="8" class="muted">No packages.</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+{% endblock %}

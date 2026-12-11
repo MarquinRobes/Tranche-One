@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit' if package else 'New' }} package{% endblock %}
+{% block content %}
+<section class="narrow">
+  <a class="back" href="{{ url_for('director.packages') }}">← Packages</a>
+  <h1>{{ 'Edit package' if package else 'New package' }}</h1>
+  <form method="post" class="card form-card" action="{{ url_for('director.package_edit', package_id=package.package_id) if package else url_for('director.package_new') }}">
+    {{ m.csrf() }}
+    <label class="field{% if errors.nation_id %} has-error{% endif %}"><span class="field-label">Nation</span>
+      <select name="nation_id" required>{% for n in nations %}<option value="{{ n.nation_id }}" {% if form.get('nation_id')|string == n.nation_id|string %}selected{% endif %}>{{ n.name }}</option>{% endfor %}</select>
+      {% if errors.nation_id %}<small class="field-error">{{ errors.nation_id }}</small>{% endif %}</label>
+    {{ m.field('title', 'Title', form.get('title'), maxlength=150, errors=errors) }}
+    {{ m.textarea('description', 'Description', form.get('description'), errors, maxlength=2000) }}
+    <div class="grid-2">
+      {{ m.field('price_per_person', 'Price per person (₱)', form.get('price_per_person'), 'number', min=0, step='0.01', errors=errors) }}
+      {{ m.field('image_file', 'Image file name', form.get('image_file'), maxlength=120, errors=errors, hint='e.g. liyue.webp (file lives in static/images)') }}
+    </div>
+    <div class="grid-2">
+      {{ m.field('days', 'Days', form.get('days'), 'number', min=1, max=30, errors=errors) }}
+      {{ m.field('nights', 'Nights', form.get('nights'), 'number', min=0, max=30, errors=errors) }}
+    </div>
+    {{ m.textarea('stops', 'Featured stops', form.get('stops'), errors, required=False, rows=4, hint='One per line, up to 10.') }}
+    <label class="check"><input type="checkbox" name="is_active" value="1" {% if form.get('is_active') == '1' %}checked{% endif %}> Active (visible to customers)</label>
+    <button class="button button-full" type="submit">Save package</button>
+  </form>
+</section>
+{% endblock %}

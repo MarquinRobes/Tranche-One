@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}My Bookings{% endblock %}
+{% block content %}
+<section class="wide">
+  <span class="section-kicker">Customer portal</span>
+  <h1>My bookings</h1>
+  <form method="get" class="filter-inline">
+    <label class="field"><span class="field-label">Status</span>
+      <select name="status"><option value="">All</option>
+        {% for s in statuses %}<option value="{{ s }}" {% if status == s %}selected{% endif %}>{{ s|capitalize }}</option>{% endfor %}
+      </select></label>
+    <button class="button button-small" type="submit">Filter</button>
+    <a class="button button-small button-outline" href="{{ url_for('customer.catalog') }}">Book another journey</a>
+  </form>
+  {% if bookings %}
+  <div class="booking-list">
+    {% for b in bookings %}
+    <article class="card booking-card nation-{{ b.nation_slug }}">
+      <div class="bc-main">
+        <div class="bc-top"><strong class="ref">{{ b.reference }}</strong>{{ m.badge(b.status) }}</div>
+        <h3><a href="{{ url_for('customer.booking_detail', booking_id=b.booking_id) }}">{{ b.title }}</a></h3>
+        <p class="muted">{{ b.nation_name }} · departs {{ b.departure_date|dmy }} · {{ b.travelers }} traveler{{ '' if b.travelers == 1 else 's' }}</p>
+        <p class="muted">Invoice {{ b.invoice_number }} · Passengers {{ b.passenger_count }}/{{ b.travelers }}</p>
+      </div>
+      <div class="bc-side"><strong class="total">{{ b.total_amount|peso }}</strong>{{ m.countdown(b.countdown) }}
+        <a class="button button-small button-dark" href="{{ url_for('customer.booking_detail', booking_id=b.booking_id) }}">Manage</a></div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}<div class="card empty">No bookings yet. <a class="link" href="{{ url_for('customer.catalog') }}">Browse journeys</a></div>{% endif %}
+</section>
+{% endblock %}

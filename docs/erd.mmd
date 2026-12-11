@@ -1,0 +1,114 @@
+erDiagram
+  roles ||--o{ users : "has"
+  users ||--o{ bookings : "places"
+  nations ||--o{ packages : "offers"
+  packages ||--o{ package_stops : "has"
+  packages ||--o{ itinerary_days : "has"
+  packages ||--o{ package_slots : "scheduled as"
+  package_slots ||--o{ bookings : "reserved in"
+  booking_statuses ||--o{ bookings : "classifies"
+  bookings ||--|{ booking_items : "itemized by"
+  addons |o--o{ booking_items : "priced from"
+  bookings ||--|| invoices : "billed by"
+  bookings ||--o{ passengers : "manifest"
+  users |o--o{ audit_log : "performs"
+  roles {
+    tinyint role_id PK
+    varchar name UK
+  }
+  users {
+    int user_id PK
+    tinyint role_id FK
+    varchar full_name
+    varchar email UK
+    varchar password_hash
+    tinyint failed_logins
+    datetime locked_until
+    tinyint is_active
+  }
+  nations {
+    int nation_id PK
+    varchar slug UK
+    varchar name
+    char accent_color
+  }
+  packages {
+    int package_id PK
+    int nation_id FK
+    varchar title
+    decimal price_per_person
+    tinyint days
+    tinyint nights
+    tinyint is_active
+  }
+  package_slots {
+    int slot_id PK
+    int package_id FK
+    date departure_date
+    smallint capacity
+    tinyint is_open
+  }
+  addons {
+    int addon_id PK
+    varchar name UK
+    decimal price
+    enum pricing_type
+  }
+  booking_statuses {
+    int status_id PK
+    varchar name UK
+  }
+  bookings {
+    int booking_id PK
+    varchar reference UK
+    int user_id FK
+    int slot_id FK
+    int status_id FK
+    tinyint travelers
+    decimal unit_price
+    datetime payment_deadline
+    varchar cancel_reason
+  }
+  booking_items {
+    int item_id PK
+    int booking_id FK
+    int addon_id FK
+    varchar description
+    smallint quantity
+    decimal unit_price
+  }
+  invoices {
+    int invoice_id PK
+    int booking_id FK,UK
+    varchar invoice_number UK
+    datetime issued_at
+    datetime due_at
+  }
+  passengers {
+    int passenger_id PK
+    int booking_id FK
+    varchar full_name
+    date birth_date
+    varchar nationality
+    varchar passport_no
+    varchar dietary_notes
+  }
+  audit_log {
+    int audit_id PK
+    int user_id FK
+    varchar action
+    varchar entity
+    int entity_id
+  }
+  package_stops {
+    int stop_id PK
+    int package_id FK
+    tinyint stop_order
+    varchar name
+  }
+  itinerary_days {
+    int day_id PK
+    int package_id FK
+    tinyint day_number
+    varchar title
+  }

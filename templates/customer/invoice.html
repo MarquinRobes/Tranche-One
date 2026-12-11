@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Invoice {{ b.invoice_number }}{% endblock %}
+{% block content %}
+<section class="narrow invoice">
+  <div class="card">
+    <div class="detail-head"><div><span class="section-kicker">Invoice</span><h1>{{ b.invoice_number }}</h1></div>{{ m.badge(b.status) }}</div>
+    <p>Billed to <strong>{{ b.customer_name }}</strong> ({{ b.customer_email }})<br>
+       Booking {{ b.reference }} · {{ b.title }} · Departs {{ b.departure_date|dmy }}<br>
+       Issued {{ b.issued_at|dmyhm }} · Due {{ b.due_at|dmyhm }}</p>
+    <table class="table"><thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Unit</th><th class="num">Amount</th></tr></thead><tbody>
+      {% for i in items %}<tr><td>{{ i.description }}</td><td class="num">{{ i.quantity }}</td><td class="num">{{ i.unit_price|peso }}</td><td class="num">{{ i.line_total|peso }}</td></tr>{% endfor %}
+    </tbody><tfoot><tr><th colspan="3">Total due</th><th class="num">{{ b.total_amount|peso }}</th></tr></tfoot></table>
+    <div class="row-actions no-print"><button class="button button-small print-btn" type="button">Print</button>
+      <a class="button button-small button-outline" href="{{ url_for('customer.booking_detail', booking_id=b.booking_id) }}">Back</a></div>
+  </div>
+</section>
+{% endblock %}

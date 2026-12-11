@@ -1,0 +1,48 @@
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+
+{% macro field(name, label, value='', type='text', errors={}, required=True, maxlength=none, autocomplete=none, min=none, max=none, step=none, hint='', placeholder='') %}
+<label class="field{% if errors.get(name) %} has-error{% endif %}">
+  <span class="field-label">{{ label }}{% if not required %} <em>(optional)</em>{% endif %}</span>
+  <input type="{{ type }}" name="{{ name }}" value="{{ value if value is not none else '' }}"
+    {% if required %}required{% endif %}
+    {% if maxlength %}maxlength="{{ maxlength }}"{% endif %}
+    {% if autocomplete %}autocomplete="{{ autocomplete }}"{% endif %}
+    {% if min is not none %}min="{{ min }}"{% endif %}
+    {% if max is not none %}max="{{ max }}"{% endif %}
+    {% if step %}step="{{ step }}"{% endif %}
+    {% if placeholder %}placeholder="{{ placeholder }}"{% endif %}>
+  {% if hint %}<small class="hint">{{ hint }}</small>{% endif %}
+  {% if errors.get(name) %}<small class="field-error">{{ errors[name] }}</small>{% endif %}
+</label>
+{% endmacro %}
+
+{% macro textarea(name, label, value='', errors={}, required=True, rows=4, maxlength=none, hint='') %}
+<label class="field{% if errors.get(name) %} has-error{% endif %}">
+  <span class="field-label">{{ label }}{% if not required %} <em>(optional)</em>{% endif %}</span>
+  <textarea name="{{ name }}" rows="{{ rows }}" {% if required %}required{% endif %}{% if maxlength %} maxlength="{{ maxlength }}"{% endif %}>{{ value if value is not none else '' }}</textarea>
+  {% if hint %}<small class="hint">{{ hint }}</small>{% endif %}
+  {% if errors.get(name) %}<small class="field-error">{{ errors[name] }}</small>{% endif %}
+</label>
+{% endmacro %}
+
+{% macro badge(status) %}<span class="badge badge-{{ status }}">{{ status|capitalize }}</span>{% endmacro %}
+
+{% macro countdown(cd) %}
+{% if cd %}
+<span class="countdown{% if cd.overdue %} is-overdue{% elif cd.urgent %} is-urgent{% endif %}" data-target="{{ cd.target }}" data-done="{{ 'Deadline passed' if cd.label.startswith('Pay') else 'Departed' }}">
+  <small>{{ cd.label }}</small> <strong class="cd-text">{{ cd.text }}</strong>
+</span>
+{% endif %}
+{% endmacro %}
+
+{% macro pager(page, pages) %}
+{% if pages > 1 %}
+<nav class="pager" aria-label="Pagination">
+  {% if page > 1 %}<a class="button button-small button-outline" href="{{ page_url(page - 1) }}">&larr; Prev</a>{% endif %}
+  <span>Page {{ page }} of {{ pages }}</span>
+  {% if page < pages %}<a class="button button-small button-outline" href="{{ page_url(page + 1) }}">Next &rarr;</a>{% endif %}
+</nav>
+{% endif %}
+{% endmacro %}
+
+{% macro pic(file, alt, cls='') %}<img src="{{ url_for('static', filename='images/' ~ file) }}" alt="{{ alt }}" class="{{ cls }}" loading="lazy">{% endmacro %}

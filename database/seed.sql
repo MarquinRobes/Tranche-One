@@ -1,4 +1,4 @@
--- Celestia Passage - Tranche 4 reference/catalog data (users, slots and demo bookings come from `flask init-db`).
+-- Celestia Passage - Tranche 4 reference/catalog data (users, slots and demo bookings come from `flask init-db` or `seed_demo.sql`).
 USE celestia_passage;
 SET NAMES utf8mb4;
 

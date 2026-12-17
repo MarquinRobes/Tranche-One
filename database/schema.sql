@@ -1,223 +1,154 @@
--- Celestia Passage - Tranche 4 schema (MySQL 8 / MariaDB 10.x, utf8mb4, 3NF)
--- Changes vs Tranche 3: customers -> users + roles (RBAC), new package_slots (inventory),
--- addons, booking_items (itemized lines), invoices, passengers (manifest), audit_log.
-CREATE DATABASE IF NOT EXISTS celestia_passage CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE celestia_passage;
+-- =============================================================================
+--  Celestia Passage - database schema (SQLite 3)
+-- =============================================================================
+--  Exported from the Flask backend: CelestiaPassage/celestia/db.py (SCHEMA).
+--  The statements below are identical to what the app creates on start-up, so
+--  loading this file first and running the app afterwards is safe.
+--
+--  Load it (run from the CelestiaPassage/ folder):
+--      sqlite3 instance/celestia.db < database/schema.sql
+--      sqlite3 instance/celestia.db < database/seed.sql
+--
+--  Relationships
+--      users 1---* bookings 1---* passengers
+--      users 1---* tickets
+--      packages <-- bookings.package_key  (matched by value only, no foreign key)
+--      audit_log  stands alone
+--
+--  Conventions
+--      IDs         text with a prefix (USR-, BK-, PAX-, TKT-), assigned by the backend
+--      Timestamps  ISO-8601 UTC text, e.g. 2026-12-17T04:21:00Z
+--      Money       whole Philippine pesos (INTEGER, no decimals)
+--      Booleans    INTEGER 0/1 guarded by a CHECK constraint
+--
+--  Safe to re-run: every statement is CREATE ... IF NOT EXISTS.
+-- =============================================================================
 
-SET FOREIGN_KEY_CHECKS = 0;
-DROP VIEW  IF EXISTS v_slot_availability;
-DROP VIEW  IF EXISTS v_booking_totals;
-DROP TABLE IF EXISTS inquiries, audit_log, passengers, invoices, booking_items, bookings, booking_statuses,
-  addons, package_slots, users, roles, customers, faqs, site_settings, itinerary_days, package_stops, packages, nations;
-SET FOREIGN_KEY_CHECKS = 1;
+PRAGMA foreign_keys = ON;   -- per-connection setting; the app also turns it on
 
-CREATE TABLE roles (
-  role_id TINYINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  name    VARCHAR(20) NOT NULL UNIQUE            -- 'customer', 'director'
-) ENGINE=InnoDB;
+-- ---------------------------------------------------------------------------
+-- users: every account. role picks the side of the site you get:
+--   'customer' = traveler portal, 'director' = admin console.
+--   password_hash is a Werkzeug scrypt hash, never the plain password.
+--   email is unique ignoring upper/lower case (COLLATE NOCASE).
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS users (
+    id            TEXT PRIMARY KEY,
+    name          TEXT NOT NULL,
+    email         TEXT NOT NULL UNIQUE COLLATE NOCASE,
+    password_hash TEXT NOT NULL,
+    role          TEXT NOT NULL CHECK (role IN ('customer', 'director')),
+    created_at    TEXT NOT NULL
+);
 
-CREATE TABLE users (
-  user_id       INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  role_id       TINYINT UNSIGNED NOT NULL,
-  full_name     VARCHAR(120) NOT NULL,
-  email         VARCHAR(150) NOT NULL UNIQUE,
-  phone         VARCHAR(25)  NULL,
-  password_hash VARCHAR(255) NOT NULL,            -- werkzeug hash, never plain text
-  failed_logins TINYINT UNSIGNED NOT NULL DEFAULT 0,
-  locked_until  DATETIME NULL,
-  is_active     TINYINT(1) NOT NULL DEFAULT 1,
-  created_at    DATETIME NOT NULL,
-  last_login_at DATETIME NULL,
-  CONSTRAINT fk_user_role FOREIGN KEY (role_id) REFERENCES roles(role_id)
-    ON UPDATE CASCADE ON DELETE RESTRICT
-) ENGINE=InnoDB;
+-- ---------------------------------------------------------------------------
+-- packages: the journey catalogue, one row per nation (pkg_key is the slug).
+--   slots  = seats still open. The backend subtracts them when a booking is made
+--            and adds them back when a booking is cancelled or a passenger removed.
+--   active = 0 hides a package from customers without deleting it.
+--   stops / itinerary hold JSON text; the API decodes them for the front-end.
+--   sort_order sets the display order. hero_image / director_image are optional.
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS packages (
+    pkg_key        TEXT PRIMARY KEY,
+    nation         TEXT NOT NULL,
+    eyebrow        TEXT NOT NULL,
+    title          TEXT NOT NULL,
+    description    TEXT NOT NULL,
+    price          INTEGER NOT NULL CHECK (price >= 0),
+    duration       TEXT NOT NULL,
+    slots          INTEGER NOT NULL CHECK (slots >= 0),
+    active         INTEGER NOT NULL DEFAULT 1 CHECK (active IN (0, 1)),
+    image          TEXT NOT NULL,
+    hero_image     TEXT,
+    director_image TEXT,
+    color          TEXT NOT NULL,
+    stops          TEXT NOT NULL,
+    itinerary      TEXT NOT NULL,
+    sort_order     INTEGER NOT NULL,
+    created_at     TEXT NOT NULL
+);
 
-CREATE TABLE nations (
-  nation_id    INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  slug         VARCHAR(40) NOT NULL UNIQUE,
-  name         VARCHAR(60) NOT NULL,
-  eyebrow      VARCHAR(80) NOT NULL,
-  accent_color CHAR(7)     NOT NULL
-) ENGINE=InnoDB;
+-- ---------------------------------------------------------------------------
+-- bookings: one reservation = one invoice (invoice_ref).
+--   package_title, nation and unit_price are copied from the package at booking
+--   time, and package_key has no foreign key, so booking history survives if a
+--   package is later repriced or deleted.
+--   status and payment_status move together:
+--     Pending -> Unpaid | Confirmed -> Paid | Cancelled -> Voided
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS bookings (
+    id              TEXT PRIMARY KEY,
+    invoice_ref     TEXT NOT NULL UNIQUE,
+    user_id         TEXT NOT NULL REFERENCES users(id),
+    customer_name   TEXT NOT NULL,
+    customer_email  TEXT NOT NULL,
+    package_key     TEXT NOT NULL,
+    package_title   TEXT NOT NULL,
+    nation          TEXT NOT NULL,
+    travel_date     TEXT NOT NULL,
+    travelers_count INTEGER NOT NULL CHECK (travelers_count >= 1),
+    unit_price      INTEGER NOT NULL CHECK (unit_price >= 0),
+    total_amount    INTEGER NOT NULL CHECK (total_amount >= 0),
+    status          TEXT NOT NULL DEFAULT 'Pending'
+                    CHECK (status IN ('Pending', 'Confirmed', 'Cancelled')),
+    payment_status  TEXT NOT NULL DEFAULT 'Unpaid'
+                    CHECK (payment_status IN ('Unpaid', 'Paid', 'Voided')),
+    created_at      TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_bookings_user    ON bookings (user_id);
+CREATE INDEX IF NOT EXISTS idx_bookings_status  ON bookings (status);
+CREATE INDEX IF NOT EXISTS idx_bookings_package ON bookings (package_key);
 
-CREATE TABLE packages (
-  package_id       INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  nation_id        INT UNSIGNED NOT NULL,
-  title            VARCHAR(150) NOT NULL,
-  description      TEXT NOT NULL,
-  price_per_person DECIMAL(10,2) NOT NULL CHECK (price_per_person >= 0),
-  days             TINYINT UNSIGNED NOT NULL CHECK (days BETWEEN 1 AND 30),
-  nights           TINYINT UNSIGNED NOT NULL CHECK (nights BETWEEN 0 AND 30),
-  image_file       VARCHAR(120) NOT NULL,
-  is_active        TINYINT(1) NOT NULL DEFAULT 1,
-  CONSTRAINT fk_package_nation FOREIGN KEY (nation_id) REFERENCES nations(nation_id)
-    ON UPDATE CASCADE ON DELETE RESTRICT
-) ENGINE=InnoDB;
+-- ---------------------------------------------------------------------------
+-- passengers: the manifest for a booking. Rows are removed automatically with
+--   their booking (ON DELETE CASCADE). position keeps the order they were entered in.
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS passengers (
+    id          TEXT PRIMARY KEY,
+    booking_id  TEXT NOT NULL REFERENCES bookings(id) ON DELETE CASCADE,
+    full_name   TEXT NOT NULL,
+    age         INTEGER NOT NULL CHECK (age BETWEEN 1 AND 120),
+    passport_no TEXT NOT NULL,
+    dietary     TEXT NOT NULL DEFAULT 'None',
+    position    INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS idx_passengers_booking ON passengers (booking_id);
 
-CREATE TABLE package_stops (
-  stop_id    INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  package_id INT UNSIGNED NOT NULL,
-  stop_order TINYINT UNSIGNED NOT NULL,
-  name       VARCHAR(120) NOT NULL,
-  UNIQUE KEY uq_stop_order (package_id, stop_order),
-  CONSTRAINT fk_stop_package FOREIGN KEY (package_id) REFERENCES packages(package_id)
-    ON UPDATE CASCADE ON DELETE CASCADE
-) ENGINE=InnoDB;
+-- ---------------------------------------------------------------------------
+-- tickets: customer inquiries (kind = 'inquiry') and travel-service requests
+--   (kind = 'services'). The director answers through status + director_reply.
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS tickets (
+    id             TEXT PRIMARY KEY,
+    ticket_ref     TEXT NOT NULL UNIQUE,
+    kind           TEXT NOT NULL CHECK (kind IN ('inquiry', 'services')),
+    type_label     TEXT NOT NULL,
+    user_id        TEXT NOT NULL REFERENCES users(id),
+    name           TEXT NOT NULL,
+    email          TEXT NOT NULL,
+    phone          TEXT NOT NULL DEFAULT '',
+    topic          TEXT NOT NULL,
+    message        TEXT NOT NULL,
+    status         TEXT NOT NULL DEFAULT 'Open'
+                   CHECK (status IN ('Open', 'In Progress', 'Resolved')),
+    director_reply TEXT NOT NULL DEFAULT '',
+    created_at     TEXT NOT NULL,
+    updated_at     TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_tickets_user   ON tickets (user_id);
+CREATE INDEX IF NOT EXISTS idx_tickets_status ON tickets (status);
 
-CREATE TABLE itinerary_days (
-  day_id      INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  package_id  INT UNSIGNED NOT NULL,
-  day_number  TINYINT UNSIGNED NOT NULL,
-  title       VARCHAR(120) NOT NULL,
-  description TEXT NOT NULL,
-  image_file  VARCHAR(120) NOT NULL,
-  UNIQUE KEY uq_day (package_id, day_number),
-  CONSTRAINT fk_day_package FOREIGN KEY (package_id) REFERENCES packages(package_id)
-    ON UPDATE CASCADE ON DELETE CASCADE
-) ENGINE=InnoDB;
-
--- Slot inventory: one row per departure date of a package. Seats left is DERIVED (see view).
-CREATE TABLE package_slots (
-  slot_id        INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  package_id     INT UNSIGNED NOT NULL,
-  departure_date DATE NOT NULL,
-  capacity       SMALLINT UNSIGNED NOT NULL CHECK (capacity BETWEEN 1 AND 500),
-  is_open        TINYINT(1) NOT NULL DEFAULT 1,
-  UNIQUE KEY uq_slot (package_id, departure_date),
-  CONSTRAINT fk_slot_package FOREIGN KEY (package_id) REFERENCES packages(package_id)
-    ON UPDATE CASCADE ON DELETE CASCADE
-) ENGINE=InnoDB;
-
-CREATE TABLE addons (
-  addon_id     INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  name         VARCHAR(100) NOT NULL UNIQUE,
-  description  VARCHAR(255) NOT NULL,
-  price        DECIMAL(10,2) NOT NULL CHECK (price >= 0),
-  pricing_type ENUM('per_person','per_booking') NOT NULL,
-  is_active    TINYINT(1) NOT NULL DEFAULT 1
-) ENGINE=InnoDB;
-
-CREATE TABLE faqs (
-  faq_id     INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  question   VARCHAR(200) NOT NULL,
-  answer     TEXT NOT NULL,
-  sort_order TINYINT UNSIGNED NOT NULL DEFAULT 0
-) ENGINE=InnoDB;
-
-CREATE TABLE site_settings (
-  setting_key   VARCHAR(60) PRIMARY KEY,
-  setting_value VARCHAR(255) NOT NULL
-) ENGINE=InnoDB;
-
-CREATE TABLE booking_statuses (
-  status_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  name      VARCHAR(30) NOT NULL UNIQUE
-) ENGINE=InnoDB;
-
-CREATE TABLE bookings (
-  booking_id       INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  reference        VARCHAR(12) NOT NULL UNIQUE,         -- CP-XXXXXX
-  user_id          INT UNSIGNED NOT NULL,
-  slot_id          INT UNSIGNED NOT NULL,
-  travelers        TINYINT UNSIGNED NOT NULL CHECK (travelers BETWEEN 1 AND 10),
-  unit_price       DECIMAL(10,2) NOT NULL,              -- price snapshot at booking time
-  status_id        INT UNSIGNED NOT NULL,
-  payment_deadline DATETIME NOT NULL,
-  cancel_reason    VARCHAR(100) NULL,
-  created_at       DATETIME NOT NULL,
-  updated_at       DATETIME NOT NULL,
-  KEY idx_booking_user (user_id),
-  KEY idx_booking_slot (slot_id),
-  KEY idx_booking_status (status_id, payment_deadline),
-  CONSTRAINT fk_booking_user   FOREIGN KEY (user_id)   REFERENCES users(user_id)
-    ON UPDATE CASCADE ON DELETE RESTRICT,
-  CONSTRAINT fk_booking_slot   FOREIGN KEY (slot_id)   REFERENCES package_slots(slot_id)
-    ON UPDATE CASCADE ON DELETE RESTRICT,
-  CONSTRAINT fk_booking_status FOREIGN KEY (status_id) REFERENCES booking_statuses(status_id)
-    ON UPDATE CASCADE ON DELETE RESTRICT
-) ENGINE=InnoDB;
-
--- Itemized lines. Total = SUM(quantity * unit_price) (not stored -> no redundancy).
-CREATE TABLE booking_items (
-  item_id     INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  booking_id  INT UNSIGNED NOT NULL,
-  addon_id    INT UNSIGNED NULL,                        -- NULL = the base package fare line
-  description VARCHAR(150) NOT NULL,
-  quantity    SMALLINT UNSIGNED NOT NULL CHECK (quantity >= 1),
-  unit_price  DECIMAL(10,2) NOT NULL CHECK (unit_price >= 0),
-  KEY idx_item_booking (booking_id),
-  CONSTRAINT fk_item_booking FOREIGN KEY (booking_id) REFERENCES bookings(booking_id)
-    ON UPDATE CASCADE ON DELETE CASCADE,
-  CONSTRAINT fk_item_addon FOREIGN KEY (addon_id) REFERENCES addons(addon_id)
-    ON UPDATE CASCADE ON DELETE SET NULL
-) ENGINE=InnoDB;
-
-CREATE TABLE invoices (
-  invoice_id     INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  booking_id     INT UNSIGNED NOT NULL UNIQUE,          -- exactly one invoice per booking
-  invoice_number VARCHAR(20) NOT NULL UNIQUE,           -- INV-YYYY-######
-  issued_at      DATETIME NOT NULL,
-  due_at         DATETIME NOT NULL,
-  CONSTRAINT fk_invoice_booking FOREIGN KEY (booking_id) REFERENCES bookings(booking_id)
-    ON UPDATE CASCADE ON DELETE CASCADE
-) ENGINE=InnoDB;
-
-CREATE TABLE passengers (
-  passenger_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  booking_id   INT UNSIGNED NOT NULL,
-  full_name    VARCHAR(120) NOT NULL,
-  birth_date   DATE NOT NULL,
-  nationality  VARCHAR(60) NOT NULL,
-  passport_no  VARCHAR(12) NULL,
-  dietary_notes VARCHAR(200) NULL,
-  KEY idx_passenger_booking (booking_id),
-  CONSTRAINT fk_passenger_booking FOREIGN KEY (booking_id) REFERENCES bookings(booking_id)
-    ON UPDATE CASCADE ON DELETE CASCADE
-) ENGINE=InnoDB;
-
-CREATE TABLE audit_log (
-  audit_id   INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  user_id    INT UNSIGNED NULL,
-  action     VARCHAR(40) NOT NULL,
-  entity     VARCHAR(30) NOT NULL,
-  entity_id  INT UNSIGNED NULL,
-  detail     VARCHAR(255) NULL,
-  created_at DATETIME NOT NULL,
-  CONSTRAINT fk_audit_user FOREIGN KEY (user_id) REFERENCES users(user_id)
-    ON UPDATE CASCADE ON DELETE SET NULL
-) ENGINE=InnoDB;
-
--- Tranche 4 addition: public contact modal (General inquiry / Other travel services).
-CREATE TABLE inquiries (
-  inquiry_id       INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  inquiry_type     ENUM('general','service') NOT NULL,
-  service_category VARCHAR(20)  NULL,
-  service_detail   VARCHAR(80)  NULL,
-  full_name        VARCHAR(120) NOT NULL,
-  phone            VARCHAR(30)  NOT NULL,
-  email            VARCHAR(150) NOT NULL,
-  message          VARCHAR(1000) NULL,
-  status           ENUM('new','handled') NOT NULL DEFAULT 'new',
-  created_at       DATETIME NOT NULL,
-  handled_at       DATETIME NULL,
-  handled_by       INT UNSIGNED NULL,
-  KEY idx_inquiry_status (status, created_at),
-  KEY idx_inquiry_email (email, created_at),
-  CONSTRAINT fk_inquiry_handler FOREIGN KEY (handled_by) REFERENCES users(user_id)
-    ON UPDATE CASCADE ON DELETE SET NULL
-) ENGINE=InnoDB;
-
--- Seats taken = travelers of every non-cancelled booking on the slot.
-CREATE VIEW v_slot_availability AS
-SELECT s.slot_id, s.package_id, s.departure_date, s.capacity, s.is_open,
-       CAST(COALESCE(SUM(CASE WHEN st.name <> 'cancelled' THEN b.travelers END), 0) AS SIGNED) AS seats_taken,
-       CAST(s.capacity AS SIGNED) - CAST(COALESCE(SUM(CASE WHEN st.name <> 'cancelled' THEN b.travelers END), 0) AS SIGNED) AS seats_left
-FROM package_slots s
-LEFT JOIN bookings b ON b.slot_id = s.slot_id
-LEFT JOIN booking_statuses st ON st.status_id = b.status_id
-GROUP BY s.slot_id, s.package_id, s.departure_date, s.capacity, s.is_open;
-
-CREATE VIEW v_booking_totals AS
-SELECT b.booking_id, COALESCE(SUM(i.quantity * i.unit_price), 0) AS total_amount
-FROM bookings b LEFT JOIN booking_items i ON i.booking_id = b.booking_id
-GROUP BY b.booking_id;
+-- ---------------------------------------------------------------------------
+-- audit_log: insert-only trail of director actions (status changes, edits, deletes).
+--   No foreign keys on purpose, so entries remain after the thing they describe is gone.
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS audit_log (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    actor_id   TEXT NOT NULL,
+    action     TEXT NOT NULL,
+    entity     TEXT NOT NULL,
+    entity_id  TEXT NOT NULL,
+    detail     TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL
+);

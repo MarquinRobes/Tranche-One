@@ -1,100 +1,159 @@
--- Celestia Passage - Tranche 4 reference/catalog data (users, slots and demo bookings come from `flask init-db` or `seed_demo.sql`).
-USE celestia_passage;
-SET NAMES utf8mb4;
+-- =============================================================================
+--  Celestia Passage - seed data (SQLite 3)
+-- =============================================================================
+--  Run AFTER schema.sql (run from the CelestiaPassage/ folder):
+--      sqlite3 instance/celestia.db < database/seed.sql
+--
+--  Part 1  Journey catalogue ........ the 7 nation packages the site needs
+--  Part 2  Demo accounts and records  test logins, 1 booking (2 travelers), 2 tickets
+--                                     (local / demo use; same data as SEED_DEMO_DATA=1)
+--
+--  TEST CREDENTIALS
+--      Director : director@celestiapassage.com  /  director123
+--      Customer : traveler@celestiapassage.com  /  traveler123
+--  Passwords are stored as Werkzeug scrypt hashes, not as plain text.
+--  Remove Part 2 before using this database for anything real.
+--
+--  Safe to re-run: every INSERT is INSERT OR IGNORE and the slot adjustment is
+--  guarded, so a second run changes nothing.
+-- =============================================================================
 
-INSERT INTO nations (slug,name,eyebrow,accent_color) VALUES
-('mondstadt','Mondstadt','The Nation of Freedom','#287d73'),
-('liyue','Liyue','The Nation of Contracts','#a4681d'),
-('inazuma','Inazuma','The Nation of Eternity','#7954a7'),
-('sumeru','Sumeru','The Nation of Wisdom','#397a4c'),
-('fontaine','Fontaine','The Nation of Justice','#3975a9'),
-('natlan','Natlan','The Nation of War','#b84c31'),
-('snezhnaya','Snezhnaya','The Nation of Love','#568295');
+PRAGMA foreign_keys = ON;
 
-INSERT INTO packages (nation_id,title,description,price_per_person,days,nights,image_file) VALUES
-(1,'The City of Freedom Expedition','Experience the romantic charm of windmills, rolling green hills, and historic stone architecture. Perfect for travelers looking for a relaxing nature getaway.',12500,3,2,'mondstadt.webp'),
-(2,'The Harbor of Stone and Commerce','A bustling port city tour blending breathtaking mountain ranges, ancient folklore, and world-class culinary adventures.',15000,4,3,'liyue.jpg'),
-(3,'The Realm of Eternal Thunder','Discover a culturally rich archipelago featuring striking purple foliage, traditional shrines, and serene coastal views.',18000,4,3,'inazuma.webp'),
-(4,'The City of Wisdom & Rainforest Retreat','A dual-environment journey taking you from the majestic halls of learning to the dense, mystical canopies of the rainforest.',14000,3,3,'sumeru.webp'),
-(5,'The Capital of Justice, Steam, and Aquanics','Step into a picturesque hub of art, fashion, and advanced clockwork engineering surrounded by pristine waters.',20000,5,4,'fontaine.webp'),
-(6,'The Land of Ash, Hot Springs, and Valor','An energetic adventure featuring dramatic volcanic landscapes, therapeutic thermal springs, and vibrant tribal festivals.',16500,4,3,'natlan.png'),
-(7,'The Eternal White Tundra','A majestic winter expedition exploring frosted architectural marvels, grand palaces, and cozy alpine chalets under the aurora.',22000,5,4,'snezhnaya.webp');
+BEGIN;
 
-INSERT INTO package_stops (package_id,stop_order,name) VALUES
-(1,1,'Cider Lake'),
-(1,2,'Windrise'),
-(1,3,'Grand Cathedral of Mondstadt'),
-(2,1,'Liyue Harbor'),
-(2,2,'Mt. Aocang'),
-(2,3,'Wangshu Inn'),
-(3,1,'Narukami Island Grand Shrine'),
-(3,2,'Ritou Trading Port'),
-(3,3,'Tenshukaku'),
-(4,1,'Sumeru City Academy'),
-(4,2,'Gandharva Ville'),
-(4,3,'Caravan Ribat'),
-(5,1,'Court of Fontaine'),
-(5,2,'Opera Epiclese'),
-(5,3,'Lucine Fountain'),
-(6,1,'Tepecac Stadium'),
-(6,2,'Children of the Echoes Canyon'),
-(6,3,'People of the Springs basin'),
-(7,1,'Zapolyarny Palace outskirts'),
-(7,2,'Frost-bound Valleys'),
-(7,3,'Glacial Outposts');
+-- -----------------------------------------------------------------------------
+-- Part 1 - Journey catalogue
+-- -----------------------------------------------------------------------------
+INSERT OR IGNORE INTO packages
+  (pkg_key, nation, eyebrow, title, description, price, duration, slots, active,
+   image, hero_image, director_image, color, stops, itinerary, sort_order, created_at)
+VALUES
+  ('mondstadt', 'Mondstadt', 'The Nation of Freedom', 'The City of Freedom Expedition',
+   'Experience the romantic charm of windmills, rolling green hills, and historic stone architecture. Perfect for travelers looking for a relaxing nature getaway.',
+   12500, '3 Days / 2 Nights', 14, 1,
+   '../static/images/mondstadt.webp', '../static/images/homebg.png', NULL, '#287d73',
+   '["Cider Lake", "Windrise", "Grand Cathedral of Mondstadt"]',
+   '[["Arrival in the City of Freedom", "Private transfer, old-city orientation walk, Cathedral visit, and welcome dinner.", "../static/images/cath.webp"], ["Windrise", "A guided countryside escape, lakeside picnic, and golden-hour windmill views.", "../static/images/wind.png"], ["Leisurely farewell", "Local market morning and a relaxed departure transfer.", "../static/images/depart1.webp"]]',
+   1, strftime('%Y-%m-%dT%H:%M:%SZ', 'now'));
 
-INSERT INTO itinerary_days (package_id,day_number,title,description,image_file) VALUES
-(1,1,'Arrival in the City of Freedom','Private transfer, old-city orientation walk, Cathedral visit, and welcome dinner.','cath.webp'),
-(1,2,'Windrise','A guided countryside escape, lakeside picnic, and golden-hour windmill views.','wind.png'),
-(1,3,'Leisurely farewell','Local market morning and a relaxed departure transfer.','depart1.webp'),
-(2,1,'Harbor lights','Arrival, waterfront promenade, and chef-led tasting dinner.','harbor.webp'),
-(2,2,'Above the clouds','Full-day Mt. Aocang scenic excursion with a private guide.','mt.webp'),
-(2,3,'Ancient roads','Folklore trail and sunset at Wangshu Inn.','wangshu.webp'),
-(2,4,'Market morning','Souvenir stop and assisted departure.','depart2.webp'),
-(3,1,'Across the narrows','Arrival at Ritou and a lantern-lit welcome meal.','ritou.webp'),
-(3,2,'Sacred Narukami','Shrine trail, garden tea, and coastal viewpoints.','narukami.png'),
-(3,3,'Seat of eternity','Tenshukaku heritage tour and artisan workshop.','tenshukaku.webp'),
-(3,4,'Island farewell','A relaxed breakfast and port transfer.','depart3.webp'),
-(4,1,'City of scholars','Academy district walk, bazaar lunch, and cultural briefing.','academy.webp'),
-(4,2,'Under the canopy','Guided rainforest trek and evening in Gandharva Ville.','gandharva.png'),
-(4,3,'Desert threshold','Caravan Ribat excursion and stargazing supper.','caravan.png'),
-(5,1,'A grand entrance','Aquabus arrival and boulevard orientation.','aquabus.webp'),
-(5,2,'Court & couture','Architecture walk and fashion atelier visit.','court.jpg'),
-(5,3,'A day at the opera','Opera Epiclese tour and evening performance.','opera.png'),
-(5,4,'Waters of Fontaine','Lucine Fountain, and tasting menu.','waters.jpg'),
-(5,5,'Final promenade','Leisure time and private departure.','depart5.jpg'),
-(6,1,'Welcome to Natlan','Arrival celebration and regional feast.','welcome.webp'),
-(6,2,'Echoes of the canyon','Guided canyon route and craft village visit.','canyon.webp'),
-(6,3,'Fire & water','Volcanic overlook, hot springs, and festival evening.','spring.jpg'),
-(6,4,'Champion''s farewell','Tepecac Stadium tour and departure.','stadium.webp'),
-(7,1,'Into the north','Heated transfer, equipment fitting, and fireside dinner.','arrival.webp'),
-(7,2,'Palace horizons','Architecture route around the Zapolyarny outskirts.','palace.avif'),
-(7,3,'Frost-bound valleys','Guided snow trek and alpine chalet lunch.','valley.webp'),
-(7,4,'Under the aurora','Glacial outpost excursion and northern-lights watch.','aurora.webp'),
-(7,5,'Warm farewell','Slow breakfast and assisted departure.','farewell.jpg');
+INSERT OR IGNORE INTO packages
+  (pkg_key, nation, eyebrow, title, description, price, duration, slots, active,
+   image, hero_image, director_image, color, stops, itinerary, sort_order, created_at)
+VALUES
+  ('liyue', 'Liyue', 'The Nation of Contracts', 'The Harbor of Stone and Commerce',
+   'A bustling port city tour blending breathtaking mountain ranges, ancient folklore, and world-class culinary adventures.',
+   15000, '4 Days / 3 Nights', 10, 1,
+   '../static/images/liyue.jpg', NULL, '../static/images/director.png', '#a4681d',
+   '["Liyue Harbor", "Mt. Aocang", "Wangshu Inn"]',
+   '[["Harbor lights", "Arrival, waterfront promenade, and chef-led tasting dinner.", "../static/images/harbor.webp"], ["Above the clouds", "Full-day Mt. Aocang scenic excursion with a private guide.", "../static/images/mt.webp"], ["Ancient roads", "Folklore trail and sunset at Wangshu Inn.", "../static/images/wangshu.webp"], ["Market morning", "Souvenir stop and assisted departure.", "../static/images/depart2.webp"]]',
+   2, strftime('%Y-%m-%dT%H:%M:%SZ', 'now'));
 
-INSERT INTO faqs (question,answer,sort_order) VALUES
-('What is included in the base price?','Your package includes accommodation, scheduled destination transfers, guided activities listed in the itinerary, and select meals. International transport and personal expenses are not included.',1),
-('How do group prices work?','The displayed rate is per person. Select your party size in the reservation form for an instant package estimate. Groups of six or more can request a tailored quotation.',2),
-('Can I check a date before paying?','Yes. Reservation requests are free and do not require payment. We confirm your preferred date first, then send a secure payment schedule.',3),
-('Can an itinerary be customized?','Absolutely. The listed itineraries are thoughtfully paced starting points. Tell us about dietary needs, accessibility requirements, or special interests in your follow-up consultation.',4),
-('What is your cancellation policy?','You may cancel without charge before accepting your final quotation. Confirmed trips follow the cancellation terms shown with your payment schedule.',5);
+INSERT OR IGNORE INTO packages
+  (pkg_key, nation, eyebrow, title, description, price, duration, slots, active,
+   image, hero_image, director_image, color, stops, itinerary, sort_order, created_at)
+VALUES
+  ('inazuma', 'Inazuma', 'The Nation of Eternity', 'The Realm of Eternal Thunder',
+   'Discover a culturally rich archipelago featuring striking purple foliage, traditional shrines, and serene coastal views.',
+   18000, '4 Days / 3 Nights', 8, 1,
+   '../static/images/inazuma.webp', NULL, NULL, '#7954a7',
+   '["Narukami Island Grand Shrine", "Ritou Trading Port", "Tenshukaku"]',
+   '[["Across the narrows", "Arrival at Ritou and a lantern-lit welcome meal.", "../static/images/ritou.webp"], ["Sacred Narukami", "Shrine trail, garden tea, and coastal viewpoints.", "../static/images/narukami.png"], ["Seat of eternity", "Tenshukaku heritage tour and artisan workshop.", "../static/images/tenshukaku.webp"], ["Island farewell", "A relaxed breakfast and port transfer.", "../static/images/depart3.webp"]]',
+   3, strftime('%Y-%m-%dT%H:%M:%SZ', 'now'));
 
-INSERT INTO site_settings (setting_key,setting_value) VALUES
-('contact_phone','+63 969 123 4567'),
-('contact_email','celestiapassage@gmail.com'),
-('office_hours','Mon–Sat, 8:00 AM–6:00 PM'),
-('director_image','director.png'),
-('home_hero_image','homebg.png');
+INSERT OR IGNORE INTO packages
+  (pkg_key, nation, eyebrow, title, description, price, duration, slots, active,
+   image, hero_image, director_image, color, stops, itinerary, sort_order, created_at)
+VALUES
+  ('sumeru', 'Sumeru', 'The Nation of Wisdom', 'The City of Wisdom & Rainforest Retreat',
+   'A dual-environment journey taking you from the majestic halls of learning to the dense, mystical canopies of the rainforest.',
+   14000, '3 Days / 3 Nights', 12, 1,
+   '../static/images/sumeru.webp', NULL, NULL, '#397a4c',
+   '["Sumeru City Academy", "Gandharva Ville", "Caravan Ribat"]',
+   '[["City of scholars", "Academy district walk, bazaar lunch, and cultural briefing.", "../static/images/academy.webp"], ["Under the canopy", "Guided rainforest trek and evening in Gandharva Ville.", "../static/images/gandharva.png"], ["Desert threshold", "Caravan Ribat excursion and stargazing supper.", "../static/images/caravan.png"]]',
+   4, strftime('%Y-%m-%dT%H:%M:%SZ', 'now'));
 
-INSERT INTO booking_statuses (name) VALUES ('pending'),('confirmed'),('cancelled'),('completed');
+INSERT OR IGNORE INTO packages
+  (pkg_key, nation, eyebrow, title, description, price, duration, slots, active,
+   image, hero_image, director_image, color, stops, itinerary, sort_order, created_at)
+VALUES
+  ('fontaine', 'Fontaine', 'The Nation of Justice', 'The Capital of Justice, Steam, and Aquanics',
+   'Step into a picturesque hub of art, fashion, and advanced clockwork engineering surrounded by pristine waters.',
+   20000, '5 Days / 4 Nights', 6, 1,
+   '../static/images/fontaine.webp', NULL, NULL, '#3975a9',
+   '["Court of Fontaine", "Opera Epiclese", "Lucine Fountain"]',
+   '[["A grand entrance", "Aquabus arrival and boulevard orientation.", "../static/images/aquabus.webp"], ["Court & couture", "Architecture walk and fashion atelier visit.", "../static/images/court.jpg"], ["A day at the opera", "Opera Epiclese tour and evening performance.", "../static/images/opera.png"], ["Waters of Fontaine", "Lucine Fountain, and tasting menu.", "../static/images/waters.jpg"], ["Final promenade", "Leisure time and private departure.", "../static/images/depart5.jpg"]]',
+   5, strftime('%Y-%m-%dT%H:%M:%SZ', 'now'));
 
--- Tranche 4 reference data
-INSERT INTO roles (name) VALUES ('customer'),('director');
+INSERT OR IGNORE INTO packages
+  (pkg_key, nation, eyebrow, title, description, price, duration, slots, active,
+   image, hero_image, director_image, color, stops, itinerary, sort_order, created_at)
+VALUES
+  ('natlan', 'Natlan', 'The Nation of War', 'The Land of Ash, Hot Springs, and Valor',
+   'An energetic adventure featuring dramatic volcanic landscapes, therapeutic thermal springs, and vibrant tribal festivals.',
+   16500, '4 Days / 3 Nights', 9, 1,
+   '../static/images/natlan.png', NULL, NULL, '#b84c31',
+   '["Tepecac Stadium", "Children of the Echoes Canyon", "People of the Springs basin"]',
+   '[["Welcome to Natlan", "Arrival celebration and regional feast.", "../static/images/welcome.webp"], ["Echoes of the canyon", "Guided canyon route and craft village visit.", "../static/images/canyon.webp"], ["Fire & water", "Volcanic overlook, hot springs, and festival evening.", "../static/images/spring.jpg"], ["Champion''s farewell", "Tepecac Stadium tour and departure.", "../static/images/stadium.webp"]]',
+   6, strftime('%Y-%m-%dT%H:%M:%SZ', 'now'));
 
-INSERT INTO addons (name,description,price,pricing_type) VALUES
-('Airport transfer (round trip)','Private transfer between the airport and your lodging.',1500,'per_person'),
-('Travel insurance','Medical and trip-interruption coverage for the whole journey.',900,'per_person'),
-('Premium tasting dinner','Chef-led tasting menu on the evening of your choice.',1800,'per_person'),
-('Private guide (full day)','A dedicated local guide for your group for one full day.',3500,'per_booking'),
-('Heritage suite upgrade','Upgrade the group to a heritage suite for the whole stay.',4500,'per_booking');
+INSERT OR IGNORE INTO packages
+  (pkg_key, nation, eyebrow, title, description, price, duration, slots, active,
+   image, hero_image, director_image, color, stops, itinerary, sort_order, created_at)
+VALUES
+  ('snezhnaya', 'Snezhnaya', 'The Nation of Love', 'The Eternal White Tundra',
+   'A majestic winter expedition exploring frosted architectural marvels, grand palaces, and cozy alpine chalets under the aurora.',
+   22000, '5 Days / 4 Nights', 4, 1,
+   '../static/images/snezhnaya.webp', NULL, NULL, '#568295',
+   '["Zapolyarny Palace outskirts", "Frost-bound Valleys", "Glacial Outposts"]',
+   '[["Into the north", "Heated transfer, equipment fitting, and fireside dinner.", "../static/images/arrival.webp"], ["Palace horizons", "Architecture route around the Zapolyarny outskirts.", "../static/images/palace.avif"], ["Frost-bound valleys", "Guided snow trek and alpine chalet lunch.", "../static/images/valley.webp"], ["Under the aurora", "Glacial outpost excursion and northern-lights watch.", "../static/images/aurora.webp"], ["Warm farewell", "Slow breakfast and assisted departure.", "../static/images/farewell.jpg"]]',
+   7, strftime('%Y-%m-%dT%H:%M:%SZ', 'now'));
+
+-- -----------------------------------------------------------------------------
+-- Part 2 - Demo accounts and sample records
+-- -----------------------------------------------------------------------------
+
+-- Accounts (emails are stored in lower case; hashes are scrypt, see header)
+INSERT OR IGNORE INTO users (id, name, email, password_hash, role, created_at) VALUES
+  ('USR-DIR-01',  'Travel Director', 'director@celestiapassage.com', 'scrypt:32768:8:1$shshmtvQHltLJQFF$a0c71d1e9e356f3aa5df349191efb388056314bbb12297b1c026a1c97a1333e8930b2fbc7b834edfc58ee6950a147ef391e3814bfcb035ad4f19536fd179d866', 'director', strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
+  ('USR-CUST-01', 'Aether Traveler', 'traveler@celestiapassage.com', 'scrypt:32768:8:1$ZrJwwr9mF8ItLy0B$ed7be3a1bd94685e0af580d9d8eec7e2459a00fd42daf5c49103778da024b398670d4da147561f3e41216fe7c0345104120e18aa834f9820887edf8299d61e25', 'customer', strftime('%Y-%m-%dT%H:%M:%SZ', 'now'));
+
+-- The sample booking below holds 2 travelers, so take 2 of Mondstadt's 14 slots.
+-- Guarded by NOT EXISTS so re-running this file does not subtract them twice.
+UPDATE packages
+   SET slots = slots - 2
+ WHERE pkg_key = 'mondstadt'
+   AND NOT EXISTS (SELECT 1 FROM bookings WHERE id = 'BK-1001');
+
+-- Sample booking: confirmed and paid, departing 18 days from the day the seed runs
+INSERT OR IGNORE INTO bookings
+  (id, invoice_ref, user_id, customer_name, customer_email, package_key, package_title, nation,
+   travel_date, travelers_count, unit_price, total_amount, status, payment_status, created_at)
+VALUES
+  ('BK-1001', 'INV-2026-8841', 'USR-CUST-01', 'Aether Traveler', 'traveler@celestiapassage.com',
+   'mondstadt', 'The City of Freedom Expedition', 'Mondstadt',
+   date('now', '+18 days'), 2, 12500, 25000, 'Confirmed', 'Paid', strftime('%Y-%m-%dT%H:%M:%SZ', 'now'));
+
+INSERT OR IGNORE INTO passengers (id, booking_id, full_name, age, passport_no, dietary, position) VALUES
+  ('PAX-101', 'BK-1001', 'Aether Traveler', 21, 'TVT-994012', 'None', 0),
+  ('PAX-102', 'BK-1001', 'Paimon Guide',    18, 'TVT-994013', 'Sweet Madame preference', 1);
+
+-- Sample tickets: one open inquiry, one travel-service request already being handled
+INSERT OR IGNORE INTO tickets
+  (id, ticket_ref, kind, type_label, user_id, name, email, phone, topic, message,
+   status, director_reply, created_at, updated_at)
+VALUES
+  ('TKT-2001', 'INQ-2026-4109', 'inquiry', 'General Inquiry', 'USR-CUST-01',
+   'Aether Traveler', 'traveler@celestiapassage.com', '+63 917 555 0142',
+   'Custom Itinerary & Pace',
+   'Can we add an extra half-day around Windrise for photography and request vegetarian meals for two travelers?',
+   'Open', '', strftime('%Y-%m-%dT%H:%M:%SZ', 'now', '-2 hours'), strftime('%Y-%m-%dT%H:%M:%SZ', 'now', '-2 hours')),
+  ('TKT-2002', 'SRV-2026-7320', 'services', 'Travel Service', 'USR-CUST-01',
+   'Aether Traveler', 'traveler@celestiapassage.com', '+63 917 555 0142',
+   'Passport Assistance — Passport Renewal',
+   'Travelling to Fontaine next month; need guidance on document checklist and appointment timing.',
+   'In Progress',
+   'We have prepared your Fontaine entry & renewal checklist and will message you today with slot options.',
+   strftime('%Y-%m-%dT%H:%M:%SZ', 'now', '-1 day'), strftime('%Y-%m-%dT%H:%M:%SZ', 'now', '-3 hours'));
+
+COMMIT;

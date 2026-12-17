@@ -9,310 +9,105 @@ function escapeHTML(value) {
     .replace(/'/g, "&#39;");
 }
 
-// SEED DATA & STORAGE SERVICE (BACKEND READY ABSTRACTION)
-const defaultPackages = {
-  mondstadt: {
-    id: "mondstadt",
-    nation: "Mondstadt",
-    eyebrow: "The Nation of Freedom",
-    title: "The City of Freedom Expedition",
-    description: "Experience the romantic charm of windmills, rolling green hills, and historic stone architecture. Perfect for travelers looking for a relaxing nature getaway.",
-    stops: ["Cider Lake", "Windrise", "Grand Cathedral of Mondstadt"],
-    price: 12500,
-    duration: "3 Days / 2 Nights",
-    slots: 14,
-    active: true,
-    image: "../static/images/mondstadt.webp",
-    homeHeroImage: "../static/images/homebg.png",
-    color: "#287d73",
-    itinerary: [
-      ["Arrival in the City of Freedom", "Private transfer, old-city orientation walk, Cathedral visit, and welcome dinner.", "../static/images/cath.webp"],
-      ["Windrise", "A guided countryside escape, lakeside picnic, and golden-hour windmill views.", "../static/images/wind.png"],
-      ["Leisurely farewell", "Local market morning and a relaxed departure transfer.", "../static/images/depart1.webp"]
-    ]
-  },
-  liyue: {
-    id: "liyue",
-    nation: "Liyue",
-    eyebrow: "The Nation of Contracts",
-    title: "The Harbor of Stone and Commerce",
-    description: "A bustling port city tour blending breathtaking mountain ranges, ancient folklore, and world-class culinary adventures.",
-    stops: ["Liyue Harbor", "Mt. Aocang", "Wangshu Inn"],
-    price: 15000,
-    duration: "4 Days / 3 Nights",
-    slots: 10,
-    active: true,
-    image: "../static/images/liyue.jpg",
-    color: "#a4681d",
-    directorImage: "../static/images/director.png",
-    itinerary: [
-      ["Harbor lights", "Arrival, waterfront promenade, and chef-led tasting dinner.", "../static/images/harbor.webp"],
-      ["Above the clouds", "Full-day Mt. Aocang scenic excursion with a private guide.", "../static/images/mt.webp"],
-      ["Ancient roads", "Folklore trail and sunset at Wangshu Inn.", "../static/images/wangshu.webp"],
-      ["Market morning", "Souvenir stop and assisted departure.", "../static/images/depart2.webp"]
-    ]
-  },
-  inazuma: {
-    id: "inazuma",
-    nation: "Inazuma",
-    eyebrow: "The Nation of Eternity",
-    title: "The Realm of Eternal Thunder",
-    description: "Discover a culturally rich archipelago featuring striking purple foliage, traditional shrines, and serene coastal views.",
-    stops: ["Narukami Island Grand Shrine", "Ritou Trading Port", "Tenshukaku"],
-    price: 18000,
-    duration: "4 Days / 3 Nights",
-    slots: 8,
-    active: true,
-    image: "../static/images/inazuma.webp",
-    color: "#7954a7",
-    itinerary: [
-      ["Across the narrows", "Arrival at Ritou and a lantern-lit welcome meal.", "../static/images/ritou.webp"],
-      ["Sacred Narukami", "Shrine trail, garden tea, and coastal viewpoints.", "../static/images/narukami.png"],
-      ["Seat of eternity", "Tenshukaku heritage tour and artisan workshop.", "../static/images/tenshukaku.webp"],
-      ["Island farewell", "A relaxed breakfast and port transfer.", "../static/images/depart3.webp"]
-    ]
-  },
-  sumeru: {
-    id: "sumeru",
-    nation: "Sumeru",
-    eyebrow: "The Nation of Wisdom",
-    title: "The City of Wisdom & Rainforest Retreat",
-    description: "A dual-environment journey taking you from the majestic halls of learning to the dense, mystical canopies of the rainforest.",
-    stops: ["Sumeru City Academy", "Gandharva Ville", "Caravan Ribat"],
-    price: 14000,
-    duration: "3 Days / 3 Nights",
-    slots: 12,
-    active: true,
-    image: "../static/images/sumeru.webp",
-    color: "#397a4c",
-    itinerary: [
-      ["City of scholars", "Academy district walk, bazaar lunch, and cultural briefing.", "../static/images/academy.webp"],
-      ["Under the canopy", "Guided rainforest trek and evening in Gandharva Ville.", "../static/images/gandharva.png"],
-      ["Desert threshold", "Caravan Ribat excursion and stargazing supper.", "../static/images/caravan.png"]
-    ]
-  },
-  fontaine: {
-    id: "fontaine",
-    nation: "Fontaine",
-    eyebrow: "The Nation of Justice",
-    title: "The Capital of Justice, Steam, and Aquanics",
-    description: "Step into a picturesque hub of art, fashion, and advanced clockwork engineering surrounded by pristine waters.",
-    stops: ["Court of Fontaine", "Opera Epiclese", "Lucine Fountain"],
-    price: 20000,
-    duration: "5 Days / 4 Nights",
-    slots: 6,
-    active: true,
-    image: "../static/images/fontaine.webp",
-    color: "#3975a9",
-    itinerary: [
-      ["A grand entrance", "Aquabus arrival and boulevard orientation.", "../static/images/aquabus.webp"],
-      ["Court & couture", "Architecture walk and fashion atelier visit.", "../static/images/court.jpg"],
-      ["A day at the opera", "Opera Epiclese tour and evening performance.", "../static/images/opera.png"],
-      ["Waters of Fontaine", "Lucine Fountain, and tasting menu.", "../static/images/waters.jpg"],
-      ["Final promenade", "Leisure time and private departure.", "../static/images/depart5.jpg"]
-    ]
-  },
-  natlan: {
-    id: "natlan",
-    nation: "Natlan",
-    eyebrow: "The Nation of War",
-    title: "The Land of Ash, Hot Springs, and Valor",
-    description: "An energetic adventure featuring dramatic volcanic landscapes, therapeutic thermal springs, and vibrant tribal festivals.",
-    stops: ["Tepecac Stadium", "Children of the Echoes Canyon", "People of the Springs basin"],
-    price: 16500,
-    duration: "4 Days / 3 Nights",
-    slots: 9,
-    active: true,
-    image: "../static/images/natlan.png",
-    color: "#b84c31",
-    itinerary: [
-      ["Welcome to Natlan", "Arrival celebration and regional feast.", "../static/images/welcome.webp"],
-      ["Echoes of the canyon", "Guided canyon route and craft village visit.", "../static/images/canyon.webp"],
-      ["Fire & water", "Volcanic overlook, hot springs, and festival evening.", "../static/images/spring.jpg"],
-      ["Champion's farewell", "Tepecac Stadium tour and departure.", "../static/images/stadium.webp"]
-    ]
-  },
-  snezhnaya: {
-    id: "snezhnaya",
-    nation: "Snezhnaya",
-    eyebrow: "The Nation of Love",
-    title: "The Eternal White Tundra",
-    description: "A majestic winter expedition exploring frosted architectural marvels, grand palaces, and cozy alpine chalets under the aurora.",
-    stops: ["Zapolyarny Palace outskirts", "Frost-bound Valleys", "Glacial Outposts"],
-    price: 22000,
-    duration: "5 Days / 4 Nights",
-    slots: 4,
-    active: true,
-    image: "../static/images/snezhnaya.webp",
-    color: "#568295",
-    itinerary: [
-      ["Into the north", "Heated transfer, equipment fitting, and fireside dinner.", "../static/images/arrival.webp"],
-      ["Palace horizons", "Architecture route around the Zapolyarny outskirts.", "../static/images/palace.avif"],
-      ["Frost-bound valleys", "Guided snow trek and alpine chalet lunch.", "../static/images/valley.webp"],
-      ["Under the aurora", "Glacial outpost excursion and northern-lights watch.", "../static/images/aurora.webp"],
-      ["Warm farewell", "Slow breakfast and assisted departure.", "../static/images/farewell.jpg"]
-    ]
+// API CLIENT & STATE CACHE (FLASK BACKEND)
+// All data lives in the database behind the Flask API (prepared statements, server-side
+// validation, role checks). This cache only mirrors what the server returned for the signed-in
+// role, so every read in the UI below stays synchronous.
+class ApiError extends Error {
+  constructor(message, status) {
+    super(message);
+    this.status = status;
   }
+}
+
+const Api = {
+  async request(method, path, body) {
+    const options = {
+      method,
+      credentials: "same-origin",
+      headers: { "Accept": "application/json", "X-CSRF-Token": StorageService.csrfToken }
+    };
+    if (body !== undefined) {
+      options.headers["Content-Type"] = "application/json";
+      options.body = JSON.stringify(body);
+    }
+
+    let response;
+    try {
+      response = await fetch(path, options);
+    } catch {
+      throw new ApiError("Unable to reach the server. Please check your connection and try again.", 0);
+    }
+
+    let data = null;
+    try {
+      data = await response.json();
+    } catch {
+      data = null;
+    }
+    if (!response.ok) {
+      throw new ApiError((data && data.error) || "Something went wrong. Please try again.", response.status);
+    }
+    return data;
+  },
+  get: path => Api.request("GET", path),
+  post: (path, body) => Api.request("POST", path, body),
+  put: (path, body) => Api.request("PUT", path, body),
+  patch: (path, body) => Api.request("PATCH", path, body),
+  delete: path => Api.request("DELETE", path)
 };
 
-const STORAGE_KEYS = {
-  USERS: "cp_t4_users",
-  SESSION: "cp_t4_session",
-  PACKAGES: "cp_t4_packages",
-  BOOKINGS: "cp_t4_bookings",
-  TICKETS: "cp_t4_tickets"
-};
+const cloneData = value => (value === null || value === undefined ? value : JSON.parse(JSON.stringify(value)));
 
-// Note for backend devs: Replace these localStorage helpers with fetch() calls to your prepared-statement API endpoints.
 const StorageService = {
-  init() {
-    const defaultUsers = [
-      {
-        id: "USR-DIR-01",
-        name: "Travel Director",
-        email: "director@celestiapassage.com",
-        password: "director123",
-        role: "director"
-      },
-      {
-        id: "USR-CUST-01",
-        name: "Aether Traveler",
-        email: "traveler@celestiapassage.com",
-        password: "traveler123",
-        role: "customer"
-      }
-    ];
+  csrfToken: "",
+  _state: { session: null, packages: {}, bookings: [], tickets: [] },
 
-    const existingUsers = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || "[]");
-    defaultUsers.forEach(def => {
-      if (!existingUsers.some(u => u.email.toLowerCase() === def.email.toLowerCase())) {
-        existingUsers.push(def);
-      }
-    });
-    localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(existingUsers));
-
-    if (!localStorage.getItem(STORAGE_KEYS.PACKAGES)) {
-      localStorage.setItem(STORAGE_KEYS.PACKAGES, JSON.stringify(defaultPackages));
-    }
-
-    if (!localStorage.getItem(STORAGE_KEYS.BOOKINGS)) {
-      const futureDate = new Date(Date.now() + 18 * 86400000).toISOString().split("T")[0];
-      const seedBookings = [
-        {
-          id: "BK-1001",
-          invoiceRef: "INV-2026-8841",
-          userId: "USR-CUST-01",
-          customerName: "Aether Traveler",
-          customerEmail: "traveler@celestiapassage.com",
-          packageKey: "mondstadt",
-          packageTitle: "The City of Freedom Expedition",
-          nation: "Mondstadt",
-          travelDate: futureDate,
-          travelersCount: 2,
-          unitPrice: 12500,
-          totalAmount: 25000,
-          status: "Confirmed",
-          paymentStatus: "Paid",
-          createdAt: new Date().toISOString(),
-          passengers: [
-            { id: "PAX-101", fullName: "Aether Traveler", age: 21, passportNo: "TVT-994012", dietary: "None" },
-            { id: "PAX-102", fullName: "Paimon Guide", age: 18, passportNo: "TVT-994013", dietary: "Sweet Madame preference" }
-          ]
-        }
-      ];
-      localStorage.setItem(STORAGE_KEYS.BOOKINGS, JSON.stringify(seedBookings));
-    }
-
-    if (!localStorage.getItem(STORAGE_KEYS.TICKETS)) {
-      const seedTickets = [
-        {
-          id: "TKT-2001",
-          ticketRef: "INQ-2026-4109",
-          kind: "inquiry",
-          typeLabel: "General Inquiry",
-          userId: "USR-CUST-01",
-          name: "Aether Traveler",
-          email: "traveler@celestiapassage.com",
-          phone: "+63 917 555 0142",
-          topic: "Custom Itinerary & Pace",
-          message: "Can we add an extra half-day around Windrise for photography and request vegetarian meals for two travelers?",
-          status: "Open",
-          directorReply: "",
-          createdAt: new Date(Date.now() - 2 * 3600000).toISOString(),
-          updatedAt: new Date(Date.now() - 2 * 3600000).toISOString()
-        },
-        {
-          id: "TKT-2002",
-          ticketRef: "SRV-2026-7320",
-          kind: "services",
-          typeLabel: "Travel Service",
-          userId: "USR-CUST-01",
-          name: "Aether Traveler",
-          email: "traveler@celestiapassage.com",
-          phone: "+63 917 555 0142",
-          topic: "Passport Assistance — Passport Renewal",
-          message: "Travelling to Fontaine next month; need guidance on document checklist and appointment timing.",
-          status: "In Progress",
-          directorReply: "We have prepared your Fontaine entry & renewal checklist and will message you today with slot options.",
-          createdAt: new Date(Date.now() - 24 * 3600000).toISOString(),
-          updatedAt: new Date(Date.now() - 3 * 3600000).toISOString()
-        }
-      ];
-      localStorage.setItem(STORAGE_KEYS.TICKETS, JSON.stringify(seedTickets));
-    }
-  },
-
-  getUsers() {
-    return JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || "[]");
-  },
-  saveUsers(users) {
-    localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+  async load() {
+    const data = await Api.get("/api/bootstrap");
+    this.csrfToken = data.csrfToken || "";
+    this._state = {
+      session: data.session || null,
+      packages: data.packages || {},
+      bookings: data.bookings || [],
+      tickets: data.tickets || []
+    };
   },
   getSession() {
-    return JSON.parse(localStorage.getItem(STORAGE_KEYS.SESSION) || "null");
-  },
-  setSession(user) {
-    localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify({
-      id: user.id,
-      name: user.name,
-      email: user.email,
-      role: user.role
-    }));
-  },
-  clearSession() {
-    localStorage.removeItem(STORAGE_KEYS.SESSION);
+    return cloneData(this._state.session);
   },
   getPackages() {
-    return JSON.parse(localStorage.getItem(STORAGE_KEYS.PACKAGES) || "{}");
-  },
-  savePackages(pkgs) {
-    localStorage.setItem(STORAGE_KEYS.PACKAGES, JSON.stringify(pkgs));
+    return cloneData(this._state.packages);
   },
   getBookings() {
-    const list = JSON.parse(localStorage.getItem(STORAGE_KEYS.BOOKINGS) || "[]");
-    let patched = false;
-    list.forEach((b, bIdx) => {
-      if (!b.id) { b.id = `BK-${Date.now()}-${bIdx}`; patched = true; }
-      (b.passengers || []).forEach((px, pIdx) => {
-        if (!px.id) { px.id = `PAX-${b.id}-${pIdx}`; patched = true; }
-      });
-    });
-    if (patched) this.saveBookings(list);
-    return list;
+    return cloneData(this._state.bookings);
   },
-  saveBookings(bookings) {
-    localStorage.setItem(STORAGE_KEYS.BOOKINGS, JSON.stringify(bookings));
-  },
-
   getTickets() {
-    return JSON.parse(localStorage.getItem(STORAGE_KEYS.TICKETS) || "[]");
-  },
-  saveTickets(tickets) {
-    localStorage.setItem(STORAGE_KEYS.TICKETS, JSON.stringify(tickets));
+    return cloneData(this._state.tickets);
   }
 };
 
-StorageService.init();
+// Disables a form's submit buttons while a request is in flight (prevents duplicate bookings).
+async function runBusy(form, task) {
+  const buttons = form ? form.querySelectorAll('button[type="submit"]') : [];
+  buttons.forEach(button => { button.disabled = true; });
+  try {
+    return await task();
+  } finally {
+    buttons.forEach(button => { button.disabled = false; });
+  }
+}
+
+// Dialog forms use alert() (a toast would sit behind an open <dialog>); table actions use toasts.
+function reportApiError(err, { toast = false } = {}) {
+  if (err && err.status === 401) {
+    window.location.href = "index.html";
+    return;
+  }
+  const message = (err && err.message) || "Something went wrong. Please try again.";
+  if (toast) showToast(message, "danger");
+  else alert(message);
+}
 
 const peso = new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP", maximumFractionDigits: 0 });
 
@@ -355,11 +150,6 @@ function getCountdownInfo(travelDateStr) {
     label: `${days}d ${hours}h until departure`,
     deadline: paymentDeadline
   };
-}
-
-function generateInvoiceRef() {
-  const rand = Math.floor(1000 + Math.random() * 9000);
-  return `INV-2026-${rand}`;
 }
 
 
@@ -1383,8 +1173,9 @@ function initializeThemeAndHeader() {
       const logoutBtn = e.target.closest(".logout-btn");
       if (logoutBtn) {
         closeMobileMenu();
-        StorageService.clearSession();
-        window.location.href = "index.html";
+        Api.post("/api/auth/logout")
+          .catch(() => {})
+          .finally(() => { window.location.href = "index.html"; });
         return;
       }
 
@@ -1519,52 +1310,40 @@ const packages = StorageService.getPackages();
   });
 
   // Unified Login Handler (Routes automatically based on role)
-  loginForm?.addEventListener("submit", e => {
+  loginForm?.addEventListener("submit", async e => {
     e.preventDefault();
     const email = (loginEmailInput?.value || "").trim().toLowerCase();
-    const password = (loginPasswordInput?.value || "").trim();
-    const users = StorageService.getUsers();
-    const matched = users.find(
-      u => u.email.trim().toLowerCase() === email && u.password.trim() === password
-    );
+    const password = loginPasswordInput?.value || "";
 
-    if (!matched) {
-      showError("Invalid email or password. Please check your credentials or sign up for a new account.");
-      return;
-    }
-
-    StorageService.setSession(matched);
-    if (matched.role === "director") {
-      window.location.href = "director.html";
-    } else {
-      renderApp();
+    try {
+      const result = await runBusy(loginForm, () => Api.post("/api/auth/login", { email, password }));
+      await StorageService.load();
+      if (result.session.role === "director") {
+        window.location.href = "director.html";
+      } else {
+        renderApp();
+      }
+    } catch (err) {
+      showError(err.message);
     }
   });
 
   // Customer Signup Handler
-  signupForm?.addEventListener("submit", e => {
+  signupForm?.addEventListener("submit", async e => {
     e.preventDefault();
-    const name = signupForm.name.value.trim();
-    const email = signupForm.email.value.trim().toLowerCase();
-    const password = signupForm.password.value;
-
-    const users = StorageService.getUsers();
-    if (users.some(u => u.email.toLowerCase() === email)) {
-      showError("An account with this email already exists. Please log in instead.");
-      return;
-    }
-
-    const newUser = {
-      id: `USR-${Date.now()}`,
-      name,
-      email,
-      password,
-      role: "customer"
+    const payload = {
+      name: signupForm.name.value.trim(),
+      email: signupForm.email.value.trim().toLowerCase(),
+      password: signupForm.password.value
     };
-    users.push(newUser);
-    StorageService.saveUsers(users);
-    StorageService.setSession(newUser);
-    renderApp();
+
+    try {
+      await runBusy(signupForm, () => Api.post("/api/auth/signup", payload));
+      await StorageService.load();
+      renderApp();
+    } catch (err) {
+      showError(err.message);
+    }
   });
 }
 
@@ -1719,111 +1498,84 @@ function initializeCustomerInteractions(session) {
     input.min = new Date(Date.now() + 86400000).toISOString().split("T")[0];
   });
 
-  // Submit Itemized Booking -> Create Invoice, Deduct Slots, Save Passenger Manifest
+  // Submit Itemized Booking -> server creates the invoice, deducts slots, saves the passenger manifest
   const bookingForm = document.querySelector("#booking-form");
-  bookingForm?.addEventListener("submit", e => {
+  bookingForm?.addEventListener("submit", async e => {
     e.preventDefault();
     const fd = new FormData(bookingForm);
-    const pkgKey = fd.get("package");
-    const packages = StorageService.getPackages();
-    const pkg = packages[pkgKey];
     const count = Math.min(10, Math.max(1, Number(fd.get("travelers")) || 1));
-
-    if (!pkg || pkg.slots < count) {
-      alert(`Sorry, only ${pkg ? pkg.slots : 0} slot(s) remain for this destination.`);
-      return;
-    }
 
     const passengers = [];
     for (let i = 0; i < count; i++) {
       passengers.push({
-        id: `PAX-${Date.now()}-${i + 1}`,
         fullName: String(fd.get(`paxName_${i}`) || "").trim(),
-        age: Number(fd.get(`paxAge_${i}`)) || 18,
+        age: Number(fd.get(`paxAge_${i}`)) || 0,
         passportNo: String(fd.get(`paxPassport_${i}`) || "").trim(),
         dietary: String(fd.get(`paxDietary_${i}`) || "None").trim()
       });
     }
 
-    const invoiceRef = generateInvoiceRef();
-    const newBooking = {
-      id: `BK-${Date.now()}`,
-      invoiceRef,
-      userId: session.id,
-      customerName: String(fd.get("name") || session.name).trim(),
-      customerEmail: String(fd.get("email") || session.email).trim(),
-      packageKey: pkgKey,
-      packageTitle: pkg.title,
-      nation: pkg.nation,
-      travelDate: String(fd.get("date")),
-      travelersCount: count,
-      unitPrice: pkg.price,
-      totalAmount: pkg.price * count,
-      status: "Pending",
-      paymentStatus: "Unpaid",
-      createdAt: new Date().toISOString(),
-      passengers
-    };
+    try {
+      const booking = await runBusy(bookingForm, () => Api.post("/api/bookings", {
+        package: String(fd.get("package") || ""),
+        date: String(fd.get("date") || ""),
+        travelers: count,
+        name: String(fd.get("name") || session.name).trim(),
+        email: String(fd.get("email") || session.email).trim(),
+        passengers
+      }));
+      await StorageService.load();
 
-    // Deduct available slots & save booking
-    pkg.slots -= count;
-    StorageService.savePackages(packages);
-
-    const bookings = StorageService.getBookings();
-    bookings.unshift(newBooking);
-    StorageService.saveBookings(bookings);
-
-    const msg = document.querySelector("#success-message");
-    if (msg) {
-      msg.textContent = `Invoice ${invoiceRef} has been generated for ${pkg.nation} (${count} traveler(s), Total: ${peso.format(newBooking.totalAmount)}). View your live countdown and passenger manifest under My Bookings.`;
+      const msg = document.querySelector("#success-message");
+      if (msg) {
+        msg.textContent = `Invoice ${booking.invoiceRef} has been generated for ${booking.nation} (${booking.travelersCount} traveler(s), Total: ${peso.format(booking.totalAmount)}). View your live countdown and passenger manifest under My Bookings.`;
+      }
+      steps.forEach(s => { s.hidden = true; });
+      if (successState) successState.hidden = false;
+    } catch (err) {
+      reportApiError(err);
+      if (err.status === 409) await StorageService.load().catch(() => {});
     }
-    steps.forEach(s => { s.hidden = true; });
-    if (successState) successState.hidden = false;
   });
 
   // General Inquiry & Travel Services submissions
   ["#inquiry-form", "#services-form"].forEach(selector => {
     const form = document.querySelector(selector);
-    form?.addEventListener("submit", e => {
+    form?.addEventListener("submit", async e => {
       e.preventDefault();
       const data = Object.fromEntries(new FormData(form));
       const isService = selector === "#services-form";
-      const ticketRef = `${isService ? "SRV" : "INQ"}-2026-${Math.floor(1000 + Math.random() * 9000)}`;
 
+      const serviceLabel = serviceCategory?.selectedOptions[0]?.textContent || data.service || "Service";
       const topic = isService
-        ? `${data.service || "Service"} — ${data.serviceDetail || "Standard"}`
+        ? `${serviceLabel} — ${data.serviceDetail || "Standard"}`
         : "General Travel Inquiry";
       const message = isService
         ? (String(data.notes || "").trim() || `Requested ${data.serviceDetail || data.service}.`)
         : String(data.questions || "").trim();
 
-      const tickets = StorageService.getTickets();
-      tickets.unshift({
-        id: `TKT-${Date.now()}`,
-        ticketRef,
-        kind: isService ? "services" : "inquiry",
-        typeLabel: form.dataset.type || (isService ? "Travel Service" : "General Inquiry"),
-        userId: session.id,
-        name: String(data.name || session.name).trim(),
-        email: String(data.email || session.email).trim(),
-        phone: String(data.phone || "").trim(),
-        topic,
-        message,
-        status: "Open",
-        directorReply: "",
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString()
-      });
-      StorageService.saveTickets(tickets);
+      try {
+        const ticket = await runBusy(form, () => Api.post("/api/tickets", {
+          kind: isService ? "services" : "inquiry",
+          topic,
+          message,
+          name: String(data.name || session.name).trim(),
+          email: String(data.email || session.email).trim(),
+          phone: String(data.phone || "").trim()
+        }));
+        await StorageService.load();
 
-      const msg = document.querySelector("#success-message");
-      if (msg) {
-        msg.textContent = `Ticket ${ticketRef} logged for ${data.name}. Our Travel Director will review your ${form.dataset.type.toLowerCase()} and reply in your portal and via ${data.email}.`;
+        const msg = document.querySelector("#success-message");
+        if (msg) {
+          msg.textContent = `Ticket ${ticket.ticketRef} logged for ${ticket.name}. Our Travel Director will review your ${form.dataset.type.toLowerCase()} and reply in your portal and via ${ticket.email}.`;
+        }
+        steps.forEach(s => { s.hidden = true; });
+        if (successState) successState.hidden = false;
+        form.reset();
+        updateServiceSubOptions();
+      } catch (err) {
+        reportApiError(err);
       }
-      steps.forEach(s => { s.hidden = true; });
-      if (successState) successState.hidden = false;
-      form.reset();
-      updateServiceSubOptions();
     });
   });
 
@@ -1859,24 +1611,33 @@ function initializeCustomerInteractions(session) {
   });
 
   document.querySelector("#close-edit-passenger")?.addEventListener("click", () => editPaxDialog?.close());
-  document.querySelector("#edit-passenger-form")?.addEventListener("submit", e => {
+  document.querySelector("#edit-passenger-form")?.addEventListener("submit", async e => {
     e.preventDefault();
-    const fd = new FormData(e.target);
-    const bookingId = fd.get("bookingId");
-    const bookings = StorageService.getBookings();
-    const target = bookings.find(b => b.id === bookingId);
-    if (target) {
-      target.passengers = target.passengers.map((px, idx) => ({
-        ...px,
-        fullName: String(fd.get(`fullName_${idx}`) || px.fullName).trim(),
-        age: Number(fd.get(`age_${idx}`)) || px.age,
-        passportNo: String(fd.get(`passportNo_${idx}`) || px.passportNo).trim(),
-        dietary: String(fd.get(`dietary_${idx}`) || "None").trim()
-      }));
-      StorageService.saveBookings(bookings);
+    const form = e.target;
+    const fd = new FormData(form);
+    const bookingId = String(fd.get("bookingId") || "");
+    const target = StorageService.getBookings().find(b => b.id === bookingId);
+    if (!target) {
+      editPaxDialog?.close();
+      return;
     }
-    editPaxDialog?.close();
-    renderApp();
+
+    const passengers = target.passengers.map((px, idx) => ({
+      id: px.id,
+      fullName: String(fd.get(`fullName_${idx}`) || px.fullName).trim(),
+      age: Number(fd.get(`age_${idx}`)) || px.age,
+      passportNo: String(fd.get(`passportNo_${idx}`) || px.passportNo).trim(),
+      dietary: String(fd.get(`dietary_${idx}`) || "None").trim()
+    }));
+
+    try {
+      await runBusy(form, () => Api.patch(`/api/bookings/${encodeURIComponent(bookingId)}/passengers`, { passengers }));
+      await StorageService.load();
+      editPaxDialog?.close();
+      renderApp();
+    } catch (err) {
+      reportApiError(err);
+    }
   });
 
   // Single-open Itinerary Accordion Animation
@@ -2023,17 +1784,18 @@ function initializeDirectorInteractions() {
     `;
 
     wrap.querySelectorAll(".dir-status-select").forEach(sel => {
-      sel.addEventListener("change", () => {
-        const bookingsAll = StorageService.getBookings();
-        const target = bookingsAll.find(b => b.id === sel.dataset.bookingId);
-        if (target) {
-          target.status = sel.value;
-          target.paymentStatus = sel.value === "Confirmed" ? "Paid" : sel.value === "Cancelled" ? "Voided" : "Unpaid";
-          StorageService.saveBookings(bookingsAll);
-          renderBookingsTable();
-          refreshKPIs();
+      sel.addEventListener("change", async () => {
+        try {
+          await Api.patch(`/api/bookings/${encodeURIComponent(sel.dataset.bookingId)}/status`, { status: sel.value });
+          await StorageService.load();
           showToast("Booking status updated.", "success");
+        } catch (err) {
+          reportApiError(err, { toast: true });
         }
+        // Re-render either way: a failed change resets the dropdown, and cancelling frees slots.
+        renderBookingsTable();
+        renderPackagesTable();
+        refreshKPIs();
       });
     });
   };
@@ -2117,12 +1879,16 @@ function initializeDirectorInteractions() {
           title: "Delete Tour Package?",
           message: `Remove "${pkgName}" from package inventory? This cannot be undone.`,
           confirmLabel: "Delete Package",
-          onConfirm: () => {
-            delete pkgs[key];
-            StorageService.savePackages(pkgs);
-            renderPackagesTable();
-            refreshKPIs();
-            showToast(`Deleted package: ${pkgName}`, "danger");
+          onConfirm: async () => {
+            try {
+              await Api.delete(`/api/packages/${encodeURIComponent(key)}`);
+              await StorageService.load();
+              renderPackagesTable();
+              refreshKPIs();
+              showToast(`Deleted package: ${pkgName}`, "danger");
+            } catch (err) {
+              reportApiError(err, { toast: true });
+            }
           }
         });
       });
@@ -2138,37 +1904,33 @@ function initializeDirectorInteractions() {
 
   document.querySelector("#close-pkg-modal")?.addEventListener("click", () => pkgDialog?.close());
 
-  pkgForm?.addEventListener("submit", e => {
+  pkgForm?.addEventListener("submit", async e => {
     e.preventDefault();
     const fd = new FormData(pkgForm);
-    const pkgs = StorageService.getPackages();
     const existingKey = String(fd.get("pkgKey") || "").trim();
-    const nation = String(fd.get("nation") || "").trim();
-    const key = existingKey || nation.toLowerCase().replace(/[^a-z0-9]/g, "") || `pkg_${Date.now()}`;
-    const prev = pkgs[key] || {};
-
-    pkgs[key] = {
-      ...prev,
-      id: key,
-      nation,
+    const payload = {
+      nation: String(fd.get("nation") || "").trim(),
       eyebrow: String(fd.get("eyebrow") || "").trim(),
       title: String(fd.get("title") || "").trim(),
-      price: Number(fd.get("price")) || 12000,
-      slots: Number(fd.get("slots")) || 0,
-      duration: String(fd.get("duration") || "3 Days / 2 Nights").trim(),
+      price: Number(fd.get("price")),
+      slots: Number(fd.get("slots")),
+      duration: String(fd.get("duration") || "").trim(),
       active: fd.get("active") === "true",
-      description: String(fd.get("description") || "").trim(),
-      image: prev.image || "../static/images/mondstadt.webp",
-      color: prev.color || "#287d73",
-      stops: prev.stops || ["Central Landmark", "Scenic Overlook", "Cultural District"],
-      itinerary: prev.itinerary || [["Arrival & Orientation", "Guided welcome tour.", "../static/images/cath.webp"]]
+      description: String(fd.get("description") || "").trim()
     };
 
-    StorageService.savePackages(pkgs);
-    pkgDialog?.close();
-    renderPackagesTable();
-    refreshKPIs();
-    showToast("Package saved.", "success");
+    try {
+      await runBusy(pkgForm, () => (existingKey
+        ? Api.put(`/api/packages/${encodeURIComponent(existingKey)}`, payload)
+        : Api.post("/api/packages", payload)));
+      await StorageService.load();
+      pkgDialog?.close();
+      renderPackagesTable();
+      refreshKPIs();
+      showToast("Package saved.", "success");
+    } catch (err) {
+      reportApiError(err);
+    }
   });
 
   // PASSENGER RECORDS CRUD (READ / UPDATE / DELETE)
@@ -2241,55 +2003,36 @@ function initializeDirectorInteractions() {
 
     wrap.querySelectorAll(".del-dir-pax").forEach(btn => {
       btn.addEventListener("click", () => {
-        const all = StorageService.getBookings();
-        const bIndex = all.findIndex(item => item.id === btn.dataset.bookingId);
-        if (bIndex === -1) return;
-        const b = all[bIndex];
+        const b = StorageService.getBookings().find(item => item.id === btn.dataset.bookingId);
+        if (!b) return;
+        const isLastPassenger = b.passengers.length <= 1;
 
-        if (b.passengers.length <= 1) {
-          requestDeleteConfirm({
-            title: "Delete Booking & Restore Slot?",
-            message: `This is the only passenger on ${b.invoiceRef}. Delete the booking record and restore 1 slot?`,
-            confirmLabel: "Delete Booking",
-            onConfirm: () => {
-              const pkgs = StorageService.getPackages();
-              if (pkgs[b.packageKey]) {
-                pkgs[b.packageKey].slots += 1;
-                StorageService.savePackages(pkgs);
-              }
-              all.splice(bIndex, 1);
-              StorageService.saveBookings(all);
+        requestDeleteConfirm({
+          title: isLastPassenger ? "Delete Booking & Restore Slot?" : "Remove Passenger?",
+          message: isLastPassenger
+            ? `This is the only passenger on ${b.invoiceRef}. Delete the booking record and restore 1 slot?`
+            : `Remove this passenger from ${b.invoiceRef}, recalculate the total, and restore 1 slot?`,
+          confirmLabel: isLastPassenger ? "Delete Booking" : "Remove Passenger",
+          onConfirm: async () => {
+            try {
+              const result = await Api.delete(
+                `/api/bookings/${encodeURIComponent(b.id)}/passengers/${encodeURIComponent(btn.dataset.paxId)}`
+              );
+              await StorageService.load();
               renderPassengersTable();
               renderBookingsTable();
               renderPackagesTable();
               refreshKPIs();
-              showToast(`Booking ${b.invoiceRef} deleted and 1 slot restored.`, "danger");
+              const restored = result.slotsRestored > 0;
+              showToast(
+                result.bookingDeleted
+                  ? `Booking ${b.invoiceRef} deleted${restored ? " and 1 slot restored" : ""}.`
+                  : `Passenger removed from ${b.invoiceRef}${restored ? "; 1 slot restored" : ""}.`,
+                "danger"
+              );
+            } catch (err) {
+              reportApiError(err, { toast: true });
             }
-          });
-          return;
-        }
-
-        requestDeleteConfirm({
-          title: "Remove Passenger?",
-          message: `Remove this passenger from ${b.invoiceRef}, recalculate the total, and restore 1 slot?`,
-          confirmLabel: "Remove Passenger",
-          onConfirm: () => {
-            b.passengers = b.passengers.filter(p => p.id !== btn.dataset.paxId);
-            b.travelersCount = b.passengers.length;
-            b.totalAmount = b.unitPrice * b.travelersCount;
-
-            const pkgs = StorageService.getPackages();
-            if (pkgs[b.packageKey]) {
-              pkgs[b.packageKey].slots += 1;
-              StorageService.savePackages(pkgs);
-            }
-
-            StorageService.saveBookings(all);
-            renderPassengersTable();
-            renderBookingsTable();
-            renderPackagesTable();
-            refreshKPIs();
-            showToast(`Passenger removed from ${b.invoiceRef}; 1 slot restored.`, "danger");
           }
         });
       });
@@ -2304,22 +2047,30 @@ function initializeDirectorInteractions() {
   });
 
   document.querySelector("#close-dir-pax-modal")?.addEventListener("click", () => paxDialog?.close());
-  paxForm?.addEventListener("submit", e => {
+  paxForm?.addEventListener("submit", async e => {
     e.preventDefault();
     const fd = new FormData(paxForm);
-    const all = StorageService.getBookings();
-    const b = all.find(item => item.id === fd.get("bookingId"));
-    const px = b?.passengers.find(p => p.id === fd.get("paxId"));
-    if (px) {
-      px.fullName = String(fd.get("fullName") || px.fullName).trim();
-      px.age = Number(fd.get("age")) || px.age;
-      px.passportNo = String(fd.get("passportNo") || px.passportNo).trim();
-      px.dietary = String(fd.get("dietary") || "None").trim();
-      StorageService.saveBookings(all);
+    const bookingId = String(fd.get("bookingId") || "");
+    const paxId = String(fd.get("paxId") || "");
+
+    try {
+      await runBusy(paxForm, () => Api.patch(
+        `/api/bookings/${encodeURIComponent(bookingId)}/passengers/${encodeURIComponent(paxId)}`,
+        {
+          fullName: String(fd.get("fullName") || "").trim(),
+          age: Number(fd.get("age")) || 0,
+          passportNo: String(fd.get("passportNo") || "").trim(),
+          dietary: String(fd.get("dietary") || "None").trim()
+        }
+      ));
+      await StorageService.load();
+      paxDialog?.close();
+      renderPassengersTable();
+      renderBookingsTable();
+      showToast("Passenger record updated.", "success");
+    } catch (err) {
+      reportApiError(err);
     }
-    paxDialog?.close();
-    renderPassengersTable();
-    showToast("Passenger record updated.", "success");
   });
 
   const refreshTicketBadge = () => {
@@ -2425,12 +2176,16 @@ function initializeDirectorInteractions() {
           title: "Delete Concierge Ticket?",
           message: `Remove ticket ${target?.ticketRef || ""}? This inquiry or service record will be permanently removed.`,
           confirmLabel: "Delete Ticket",
-          onConfirm: () => {
-            const updated = StorageService.getTickets().filter(item => item.id !== btn.dataset.ticketId);
-            StorageService.saveTickets(updated);
-            renderTicketsTable();
-            refreshKPIs();
-            showToast(`Ticket ${target?.ticketRef || ""} removed.`, "danger");
+          onConfirm: async () => {
+            try {
+              await Api.delete(`/api/tickets/${encodeURIComponent(btn.dataset.ticketId)}`);
+              await StorageService.load();
+              renderTicketsTable();
+              refreshKPIs();
+              showToast(`Ticket ${target?.ticketRef || ""} removed.`, "danger");
+            } catch (err) {
+              reportApiError(err, { toast: true });
+            }
           }
         });
       });
@@ -2451,22 +2206,24 @@ function initializeDirectorInteractions() {
   });
 
   document.querySelector("#close-dir-ticket-modal")?.addEventListener("click", () => ticketDialog?.close());
-  ticketForm?.addEventListener("submit", e => {
+  ticketForm?.addEventListener("submit", async e => {
     e.preventDefault();
     const fd = new FormData(ticketForm);
     const id = String(fd.get("ticketId") || "");
-    const all = StorageService.getTickets();
-    const target = all.find(item => item.id === id);
-    if (target) {
-      target.status = String(fd.get("status") || "Open");
-      target.directorReply = String(fd.get("directorReply") || "").trim();
-      target.updatedAt = new Date().toISOString();
-      StorageService.saveTickets(all);
+
+    try {
+      await runBusy(ticketForm, () => Api.patch(`/api/tickets/${encodeURIComponent(id)}`, {
+        status: String(fd.get("status") || "Open"),
+        directorReply: String(fd.get("directorReply") || "").trim()
+      }));
+      await StorageService.load();
+      ticketDialog?.close();
+      renderTicketsTable();
+      refreshKPIs();
+      showToast("Concierge response saved.", "success");
+    } catch (err) {
+      reportApiError(err);
     }
-    ticketDialog?.close();
-    renderTicketsTable();
-    refreshKPIs();
-    showToast("Concierge response saved.", "success");
   });
 
   renderTicketsTable();
@@ -2481,11 +2238,6 @@ function initializeDirectorInteractions() {
 function renderApp() {
   const app = document.querySelector("#app");
   if (!app) return;
-
-  if (!sessionStorage.getItem("cp_t4_active_tab")) {
-    StorageService.clearSession();
-    sessionStorage.setItem("cp_t4_active_tab", "1");
-  }
 
   const page = document.body.dataset.page || "home";
   const nation = document.body.dataset.nation;
@@ -2510,7 +2262,7 @@ function renderApp() {
 
   // Nation page requires an active customer session
   if (page === "nation") {
-    if (!session) {
+    if (!session || !StorageService.getPackages()[nation]) {
       window.location.href = "index.html";
       return;
     }
@@ -2532,8 +2284,28 @@ function renderApp() {
   }
 }
 
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", renderApp);
-} else {
+// Loads server data first, then draws the page for the signed-in role.
+async function startApp() {
+  try {
+    await StorageService.load();
+    // Same behaviour as the prototype: every new browser tab starts signed out.
+    if (!sessionStorage.getItem("cp_t4_active_tab")) {
+      sessionStorage.setItem("cp_t4_active_tab", "1");
+      if (StorageService.getSession()) {
+        await Api.post("/api/auth/logout");
+        await StorageService.load();
+      }
+    }
+  } catch {
+    const app = document.querySelector("#app");
+    if (app) app.textContent = "We couldn't reach the server. Please refresh the page in a moment.";
+    return;
+  }
   renderApp();
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", startApp);
+} else {
+  startApp();
 }

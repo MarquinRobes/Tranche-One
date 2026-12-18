@@ -1,4 +1,4 @@
-# Celestia Passage (Tranche-One)
+# Celestia Passage
 
 A full-stack travel-booking site for seven fictional nations: Mondstadt, Liyue, Inazuma, Sumeru, Fontaine, Natlan and Snezhnaya. Travelers browse journey packages, book them with a passenger manifest and send inquiries. A travel director runs the back office: bookings, packages and support tickets.
 

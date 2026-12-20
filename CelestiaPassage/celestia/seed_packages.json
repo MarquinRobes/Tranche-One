@@ -1,0 +1,284 @@
+{
+  "mondstadt": {
+    "id": "mondstadt",
+    "nation": "Mondstadt",
+    "eyebrow": "The Nation of Freedom",
+    "title": "The City of Freedom Expedition",
+    "description": "Experience the romantic charm of windmills, rolling green hills, and historic stone architecture. Perfect for travelers looking for a relaxing nature getaway.",
+    "stops": [
+      "Cider Lake",
+      "Windrise",
+      "Grand Cathedral of Mondstadt"
+    ],
+    "price": 12500,
+    "duration": "3 Days / 2 Nights",
+    "slots": 14,
+    "active": true,
+    "image": "../static/images/mondstadt.webp",
+    "homeHeroImage": "../static/images/homebg.png",
+    "color": "#287d73",
+    "itinerary": [
+      [
+        "Arrival in the City of Freedom",
+        "Private transfer, old-city orientation walk, Cathedral visit, and welcome dinner.",
+        "../static/images/cath.webp"
+      ],
+      [
+        "Windrise",
+        "A guided countryside escape, lakeside picnic, and golden-hour windmill views.",
+        "../static/images/wind.png"
+      ],
+      [
+        "Leisurely farewell",
+        "Local market morning and a relaxed departure transfer.",
+        "../static/images/depart1.webp"
+      ]
+    ]
+  },
+  "liyue": {
+    "id": "liyue",
+    "nation": "Liyue",
+    "eyebrow": "The Nation of Contracts",
+    "title": "The Harbor of Stone and Commerce",
+    "description": "A bustling port city tour blending breathtaking mountain ranges, ancient folklore, and world-class culinary adventures.",
+    "stops": [
+      "Liyue Harbor",
+      "Mt. Aocang",
+      "Wangshu Inn"
+    ],
+    "price": 15000,
+    "duration": "4 Days / 3 Nights",
+    "slots": 10,
+    "active": true,
+    "image": "../static/images/liyue.jpg",
+    "color": "#a4681d",
+    "directorImage": "../static/images/director.png",
+    "itinerary": [
+      [
+        "Harbor lights",
+        "Arrival, waterfront promenade, and chef-led tasting dinner.",
+        "../static/images/harbor.webp"
+      ],
+      [
+        "Above the clouds",
+        "Full-day Mt. Aocang scenic excursion with a private guide.",
+        "../static/images/mt.webp"
+      ],
+      [
+        "Ancient roads",
+        "Folklore trail and sunset at Wangshu Inn.",
+        "../static/images/wangshu.webp"
+      ],
+      [
+        "Market morning",
+        "Souvenir stop and assisted departure.",
+        "../static/images/depart2.webp"
+      ]
+    ]
+  },
+  "inazuma": {
+    "id": "inazuma",
+    "nation": "Inazuma",
+    "eyebrow": "The Nation of Eternity",
+    "title": "The Realm of Eternal Thunder",
+    "description": "Discover a culturally rich archipelago featuring striking purple foliage, traditional shrines, and serene coastal views.",
+    "stops": [
+      "Narukami Island Grand Shrine",
+      "Ritou Trading Port",
+      "Tenshukaku"
+    ],
+    "price": 18000,
+    "duration": "4 Days / 3 Nights",
+    "slots": 8,
+    "active": true,
+    "image": "../static/images/inazuma.webp",
+    "color": "#7954a7",
+    "itinerary": [
+      [
+        "Across the narrows",
+        "Arrival at Ritou and a lantern-lit welcome meal.",
+        "../static/images/ritou.webp"
+      ],
+      [
+        "Sacred Narukami",
+        "Shrine trail, garden tea, and coastal viewpoints.",
+        "../static/images/narukami.png"
+      ],
+      [
+        "Seat of eternity",
+        "Tenshukaku heritage tour and artisan workshop.",
+        "../static/images/tenshukaku.webp"
+      ],
+      [
+        "Island farewell",
+        "A relaxed breakfast and port transfer.",
+        "../static/images/depart3.webp"
+      ]
+    ]
+  },
+  "sumeru": {
+    "id": "sumeru",
+    "nation": "Sumeru",
+    "eyebrow": "The Nation of Wisdom",
+    "title": "The City of Wisdom & Rainforest Retreat",
+    "description": "A dual-environment journey taking you from the majestic halls of learning to the dense, mystical canopies of the rainforest.",
+    "stops": [
+      "Sumeru City Academy",
+      "Gandharva Ville",
+      "Caravan Ribat"
+    ],
+    "price": 14000,
+    "duration": "3 Days / 3 Nights",
+    "slots": 12,
+    "active": true,
+    "image": "../static/images/sumeru.webp",
+    "color": "#397a4c",
+    "itinerary": [
+      [
+        "City of scholars",
+        "Academy district walk, bazaar lunch, and cultural briefing.",
+        "../static/images/academy.webp"
+      ],
+      [
+        "Under the canopy",
+        "Guided rainforest trek and evening in Gandharva Ville.",
+        "../static/images/gandharva.png"
+      ],
+      [
+        "Desert threshold",
+        "Caravan Ribat excursion and stargazing supper.",
+        "../static/images/caravan.png"
+      ]
+    ]
+  },
+  "fontaine": {
+    "id": "fontaine",
+    "nation": "Fontaine",
+    "eyebrow": "The Nation of Justice",
+    "title": "The Capital of Justice, Steam, and Aquanics",
+    "description": "Step into a picturesque hub of art, fashion, and advanced clockwork engineering surrounded by pristine waters.",
+    "stops": [
+      "Court of Fontaine",
+      "Opera Epiclese",
+      "Lucine Fountain"
+    ],
+    "price": 20000,
+    "duration": "5 Days / 4 Nights",
+    "slots": 6,
+    "active": true,
+    "image": "../static/images/fontaine.webp",
+    "color": "#3975a9",
+    "itinerary": [
+      [
+        "A grand entrance",
+        "Aquabus arrival and boulevard orientation.",
+        "../static/images/aquabus.webp"
+      ],
+      [
+        "Court & couture",
+        "Architecture walk and fashion atelier visit.",
+        "../static/images/court.jpg"
+      ],
+      [
+        "A day at the opera",
+        "Opera Epiclese tour and evening performance.",
+        "../static/images/opera.png"
+      ],
+      [
+        "Waters of Fontaine",
+        "Lucine Fountain, and tasting menu.",
+        "../static/images/waters.jpg"
+      ],
+      [
+        "Final promenade",
+        "Leisure time and private departure.",
+        "../static/images/depart5.jpg"
+      ]
+    ]
+  },
+  "natlan": {
+    "id": "natlan",
+    "nation": "Natlan",
+    "eyebrow": "The Nation of War",
+    "title": "The Land of Ash, Hot Springs, and Valor",
+    "description": "An energetic adventure featuring dramatic volcanic landscapes, therapeutic thermal springs, and vibrant tribal festivals.",
+    "stops": [
+      "Tepecac Stadium",
+      "Children of the Echoes Canyon",
+      "People of the Springs basin"
+    ],
+    "price": 16500,
+    "duration": "4 Days / 3 Nights",
+    "slots": 9,
+    "active": true,
+    "image": "../static/images/natlan.png",
+    "color": "#b84c31",
+    "itinerary": [
+      [
+        "Welcome to Natlan",
+        "Arrival celebration and regional feast.",
+        "../static/images/welcome.webp"
+      ],
+      [
+        "Echoes of the canyon",
+        "Guided canyon route and craft village visit.",
+        "../static/images/canyon.webp"
+      ],
+      [
+        "Fire & water",
+        "Volcanic overlook, hot springs, and festival evening.",
+        "../static/images/spring.jpg"
+      ],
+      [
+        "Champion's farewell",
+        "Tepecac Stadium tour and departure.",
+        "../static/images/stadium.webp"
+      ]
+    ]
+  },
+  "snezhnaya": {
+    "id": "snezhnaya",
+    "nation": "Snezhnaya",
+    "eyebrow": "The Nation of Love",
+    "title": "The Eternal White Tundra",
+    "description": "A majestic winter expedition exploring frosted architectural marvels, grand palaces, and cozy alpine chalets under the aurora.",
+    "stops": [
+      "Zapolyarny Palace outskirts",
+      "Frost-bound Valleys",
+      "Glacial Outposts"
+    ],
+    "price": 22000,
+    "duration": "5 Days / 4 Nights",
+    "slots": 4,
+    "active": true,
+    "image": "../static/images/snezhnaya.webp",
+    "color": "#568295",
+    "itinerary": [
+      [
+        "Into the north",
+        "Heated transfer, equipment fitting, and fireside dinner.",
+        "../static/images/arrival.webp"
+      ],
+      [
+        "Palace horizons",
+        "Architecture route around the Zapolyarny outskirts.",
+        "../static/images/palace.avif"
+      ],
+      [
+        "Frost-bound valleys",
+        "Guided snow trek and alpine chalet lunch.",
+        "../static/images/valley.webp"
+      ],
+      [
+        "Under the aurora",
+        "Glacial outpost excursion and northern-lights watch.",
+        "../static/images/aurora.webp"
+      ],
+      [
+        "Warm farewell",
+        "Slow breakfast and assisted departure.",
+        "../static/images/farewell.jpg"
+      ]
+    ]
+  }
+}
